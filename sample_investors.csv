@@ -1,0 +1,13 @@
+investor_id,persona_name,city,age,segment,goal,horizon_years,risk_score,profile,initial_pkr,monthly_contribution_pkr,current_aum_pkr,plus_subscriber
+BW-1001,Ayesha S.,Lahore,25,Salaried,Emergency Fund,2,28,Moderately Conservative,25000,15000,115000,Yes
+BW-1002,Hamza T.,Islamabad,22,Freelancer,Long-Term Wealth,6,74,Growth,15000,18000,142000,Yes
+BW-1003,Bilal K.,Karachi,27,Salaried,Home Down Payment,5,55,Balanced,50000,20000,210000,No
+BW-1004,Zainab M.,Rawalpindi,21,Student,Higher Education,3,35,Moderately Conservative,5000,4000,32000,No
+BW-1005,Usman R.,Faisalabad,24,Freelancer,Long-Term Wealth,8,86,Aggressive Growth,20000,12000,98000,Yes
+BW-1006,Hira A.,Lahore,26,Salaried,Emergency Fund,1,16,Conservative,30000,10000,85000,No
+BW-1007,Saad N.,Peshawar,23,Freelancer,Higher Education,4,52,Balanced,10000,8000,54000,No
+BW-1008,Maham F.,Karachi,28,Salaried,Home Down Payment,7,71,Growth,40000,25000,195000,Yes
+BW-1009,Danish Z.,Multan,20,Student,Emergency Fund,1,18,Conservative,2000,2500,17500,No
+BW-1010,Noor H.,Lahore,25,Freelancer,Long-Term Wealth,10,90,Aggressive Growth,12000,14000,106000,No
+BW-1011,Taha Q.,Islamabad,26,Salaried,Higher Education,4,48,Balanced,15000,10000,74000,No
+BW-1012,Sana B.,Quetta,24,Student,Long-Term Wealth,6,66,Growth,5000,5000,41000,No
