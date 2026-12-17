@@ -3,14 +3,9 @@ BachatWise — Shariah-Compliant Robo-Advisory Prototype (Assignment 4)
 Course: Financial Innovation and Technology
 Primary Fintech Model: Robo-Advisory and Wealth Tech
 
-Upgraded Interactive Streamlit Application featuring:
-- Modern Fintech UI/UX & One-Click Demo Personas
-- Algorithmic Shariah Risk Profiler & Gauge Visualization
-- Halal Portfolio Allocation & Compound Wealth Projection (Plotly)
-- Automated ±5% Drift Rebalancing Simulator
-- Dividend Purification & Nisab-Adjusted Zakat Estimator
-- Built-in 12-Investor Pakistani Synthetic Cohort Explorer
-- Platform Revenue, Unit Economics & Break-Even Simulator
+Clean, modern Streamlit UI using native theming, bordered cards,
+explainable risk visualizations, one-click rebalancing scenarios,
+a formula-consistent 12-user cohort, and interactive business economics.
 """
 
 import math
@@ -25,158 +20,114 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="BachatWise | Shariah Robo-Advisor",
-    page_icon="🌙",
+    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Color Palette (Classic Navy, Steel Blue, Emerald Green, Warm Gold)
-NAVY = "#0F2544"
-NAVY_MID = "#1B365D"
-STEEL = "#3B82F6"
-SLATE_LIGHT = "#94A3B8"
-EMERALD = "#10B981"
-EMERALD_DARK = "#15803D"
-GOLD = "#D97706"
-CRIMSON = "#DC2626"
-
-# ---------------------------------------------------------------------------
-# Custom Fintech Styling (CSS)
-# ---------------------------------------------------------------------------
+# Minimal CSS for layout spacing & top banner only — theme handled by config.toml
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-    html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    .block-container {
+        padding-top: 1.4rem;
+        padding-bottom: 2.2rem;
+        max-width: 1280px;
     }
-
-    .stApp {
-        background-color: #F8FAFC;
-    }
-
-    /* Hero Banner */
-    .hero-card {
-        background: linear-gradient(135deg, #0F2544 0%, #1B365D 55%, #15803D 100%);
-        padding: 1.8rem 2rem;
-        border-radius: 16px;
+    .bw-banner {
+        background: linear-gradient(120deg, #0F2544 0%, #1B365D 55%, #0F766E 100%);
         color: #FFFFFF;
-        margin-bottom: 1.25rem;
-        box-shadow: 0 10px 25px rgba(15, 37, 68, 0.14);
-    }
-    .hero-title {
-        font-size: 2rem;
-        font-weight: 800;
-        margin: 0 0 0.35rem 0;
-        letter-spacing: -0.5px;
-        color: #FFFFFF;
-    }
-    .hero-sub {
-        font-size: 0.98rem;
-        color: #E2E8F0;
-        margin: 0 0 1rem 0;
-        line-height: 1.5;
-        max-width: 920px;
-    }
-    .badge-row {
+        border-radius: 14px;
+        padding: 1.25rem 1.6rem;
+        margin-bottom: 1.1rem;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
     }
-    .hero-badge {
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.25);
+    .bw-banner-title {
+        font-size: 1.55rem;
+        font-weight: 700;
+        margin: 0;
         color: #FFFFFF;
-        padding: 4px 12px;
+        letter-spacing: -0.3px;
+    }
+    .bw-banner-sub {
+        font-size: 0.9rem;
+        color: #E2E8F0;
+        margin: 0.25rem 0 0 0;
+    }
+    .bw-pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .bw-pill {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #FFFFFF;
+        padding: 0.35rem 0.8rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
-        backdrop-filter: blur(4px);
     }
-
-    /* Metric Cards */
-    div[data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #1B365D;
-        padding: 1rem 1.1rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    div[data-testid="stMetricLabel"] {
-        font-size: 0.82rem !important;
-        font-weight: 600 !important;
-        color: #475569 !important;
-    }
-    div[data-testid="stMetricValue"] {
-        font-size: 1.45rem !important;
-        font-weight: 800 !important;
-        color: #0F2544 !important;
-    }
-
-    /* Section Containers */
-    .info-panel {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 14px;
-        padding: 1.15rem 1.35rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-    }
-    .shariah-card {
-        background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%);
+    .bw-caption-card {
+        background: #F0FDF4;
         border: 1px solid #BBF7D0;
-        border-left: 4px solid #15803D;
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
-        margin-top: 0.5rem;
-    }
-
-    /* Styled Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #FFFFFF;
-        padding: 6px;
-        border-radius: 12px;
-        border: 1px solid #E2E8F0;
-        margin-bottom: 1rem;
-    }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
-        padding: 10px 18px;
-        font-weight: 600;
-        color: #475569;
-    }
-    .stTabs [aria-selected="true"] {
-        background-color: #0F2544 !important;
-        color: #FFFFFF !important;
-    }
-
-    /* Sidebar Polish */
-    section[data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
-    }
-    .sidebar-brand {
-        background: linear-gradient(135deg, #0F2544, #1B365D);
-        color: white;
-        padding: 1rem 1.1rem;
-        border-radius: 12px;
-        margin-bottom: 1rem;
+        border-left: 4px solid #0F766E;
+        color: #0F172A;
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        font-size: 0.88rem;
+        line-height: 1.5;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+# Color Palette
+NAVY = "#0F2544"
+NAVY_MID = "#1B365D"
+TEAL = "#0F766E"
+TEAL_LIGHT = "#14B8A6"
+BLUE = "#3B82F6"
+SLATE = "#94A3B8"
+TEXT_DARK = "#0F172A"
+TEXT_MUTED = "#475569"
+GRID_COLOR = "#E2E8F0"
+AMBER = "#D97706"
+CRIMSON = "#DC2626"
+
 # ---------------------------------------------------------------------------
-# Core Financial & Shariah Model Constants (Aligned with Assignment 3)
+# Core Constants (Aligned with Assignment 3)
 # ---------------------------------------------------------------------------
 ASSET_ASSUMPTIONS = {
-    "Islamic Money Market Funds": {"expected_return": 0.120, "volatility": 0.015, "dividend_yield": 0.000, "role": "High liquidity & daily halal yield"},
-    "Govt. Ijarah Sukuk":         {"expected_return": 0.130, "volatility": 0.035, "dividend_yield": 0.000, "role": "Sovereign-backed Shariah fixed income"},
-    "KMI-30 Shariah Equity ETFs": {"expected_return": 0.180, "volatility": 0.200, "dividend_yield": 0.065, "role": "Long-term PSX Shariah growth engine"},
+    "Islamic Money Market Funds": {
+        "short": "Money Market",
+        "expected_return": 0.120,
+        "volatility": 0.015,
+        "dividend_yield": 0.000,
+        "role": "Daily halal liquidity & capital safety",
+        "color": SLATE,
+    },
+    "Govt. Ijarah Sukuk": {
+        "short": "Ijarah Sukuk",
+        "expected_return": 0.130,
+        "volatility": 0.035,
+        "dividend_yield": 0.000,
+        "role": "Sovereign-backed Shariah fixed income",
+        "color": BLUE,
+    },
+    "KMI-30 Shariah Equity ETFs": {
+        "short": "KMI-30 Equity",
+        "expected_return": 0.180,
+        "volatility": 0.200,
+        "dividend_yield": 0.065,
+        "role": "Long-term PSX Shariah growth",
+        "color": NAVY_MID,
+    },
 }
 
 MODEL_PORTFOLIOS = {
@@ -208,8 +159,8 @@ MODEL_PORTFOLIOS = {
 }
 
 ADVISORY_FEE_RATE = 0.0075   # 0.75% annual AUM fee (0% front-end load)
-DRIFT_THRESHOLD = 0.05       # ±5 percentage points triggers automated rebalancing
-PURIFICATION_RATIO = 0.015   # Illustrative 1.5% charity purification on equity dividends (<5% SECP cap)
+DRIFT_THRESHOLD = 0.05       # ±5 percentage points triggers auto-rebalancing
+PURIFICATION_RATIO = 0.015   # 1.5% charity purification on equity dividends
 ZAKAT_RATE = 0.025           # 2.5% annual Zakat rate
 
 INCOME_OPTIONS = [
@@ -235,10 +186,23 @@ KNOWLEDGE_OPTIONS = [
     "Experienced (Familiar with PSX / ETFs)",
 ]
 
-# One-click demo personas for classroom / teacher walkthroughs
+# Every preset label matches the exact tier returned by compute_risk_score_breakdown()
 DEMO_PRESETS = {
-    "Custom (Manual Input)": None,
-    "Ayesha — Salaried (Lahore, Conservative)": {
+    "Custom (Edit Manually)": None,
+    "Usman — Cautious (Mod. Conservative)": {
+        "investor_name": "Usman Qureshi",
+        "age": 45,
+        "income_type": "Salaried (Fixed Monthly Income)",
+        "goal_name": "Emergency Fund",
+        "horizon_years": 1,
+        "initial_deposit": 100000,
+        "monthly_contribution": 20000,
+        "avg_remittance": 120000,
+        "auto_save_pct": 15,
+        "drawdown_reaction": "Withdraw everything immediately to avoid losses",
+        "knowledge_level": "Beginner (First-time investor)",
+    },
+    "Ayesha — Steady Saver (Balanced)": {
         "investor_name": "Ayesha Siddiqui",
         "age": 27,
         "income_type": "Salaried (Fixed Monthly Income)",
@@ -251,20 +215,7 @@ DEMO_PRESETS = {
         "drawdown_reaction": "Pause deposits and wait until the market recovers",
         "knowledge_level": "Beginner (First-time investor)",
     },
-    "Hamza — Freelancer (Islamabad, Aggressive)": {
-        "investor_name": "Hamza Tariq",
-        "age": 23,
-        "income_type": "Freelancer (Variable Remittances)",
-        "goal_name": "Long-Term Halal Wealth",
-        "horizon_years": 10,
-        "initial_deposit": 30000,
-        "monthly_contribution": 24000,
-        "avg_remittance": 160000,
-        "auto_save_pct": 15,
-        "drawdown_reaction": "Invest extra cash to buy KMI-30 ETFs at lower prices",
-        "knowledge_level": "Experienced (Familiar with PSX / ETFs)",
-    },
-    "Zainab — Student (Karachi, Balanced)": {
+    "Zainab — Student Investor (Growth)": {
         "investor_name": "Zainab Malik",
         "age": 21,
         "income_type": "University Student (Part-Time / Allowance)",
@@ -277,7 +228,7 @@ DEMO_PRESETS = {
         "drawdown_reaction": "Stay invested and continue regular Raast deposits",
         "knowledge_level": "Intermediate (Know mutual funds / Sukuk)",
     },
-    "Bilal — Senior Engineer (Lahore, Growth)": {
+    "Bilal — Senior Engineer (Growth)": {
         "investor_name": "Bilal Ahmed",
         "age": 34,
         "income_type": "Salaried (Fixed Monthly Income)",
@@ -290,21 +241,40 @@ DEMO_PRESETS = {
         "drawdown_reaction": "Stay invested and continue regular Raast deposits",
         "knowledge_level": "Experienced (Familiar with PSX / ETFs)",
     },
+    "Hamza — Freelancer (Aggressive Growth)": {
+        "investor_name": "Hamza Tariq",
+        "age": 23,
+        "income_type": "Freelancer (Variable Remittances)",
+        "goal_name": "Long-Term Halal Wealth",
+        "horizon_years": 10,
+        "initial_deposit": 30000,
+        "monthly_contribution": 24000,
+        "avg_remittance": 160000,
+        "auto_save_pct": 15,
+        "drawdown_reaction": "Invest extra cash to buy KMI-30 ETFs at lower prices",
+        "knowledge_level": "Experienced (Familiar with PSX / ETFs)",
+    },
+}
+
+SCENARIO_PRESETS = {
+    "Calm Market": (4, 5, 6),
+    "KMI-30 Rally (+30%)": (6, 8, 30),
+    "Market Drop (-25%)": (5, 3, -25),
 }
 
 DEFAULT_STATE = {
-    "demo_preset": "Custom (Manual Input)",
+    "demo_preset": "Ayesha — Steady Saver (Balanced)",
     "investor_name": "Ayesha Siddiqui",
-    "age": 25,
+    "age": 27,
     "income_type": "Salaried (Fixed Monthly Income)",
-    "goal_name": "Long-Term Halal Wealth",
-    "horizon_years": 5,
-    "initial_deposit": 15000,
-    "monthly_contribution": 12000,
-    "avg_remittance": 140000,
+    "goal_name": "Emergency Fund",
+    "horizon_years": 2,
+    "initial_deposit": 25000,
+    "monthly_contribution": 15000,
+    "avg_remittance": 120000,
     "auto_save_pct": 15,
-    "drawdown_reaction": "Stay invested and continue regular Raast deposits",
-    "knowledge_level": "Intermediate (Know mutual funds / Sukuk)",
+    "drawdown_reaction": "Pause deposits and wait until the market recovers",
+    "knowledge_level": "Beginner (First-time investor)",
 }
 
 for _k, _v in DEFAULT_STATE.items():
@@ -313,21 +283,33 @@ for _k, _v in DEFAULT_STATE.items():
 
 
 def apply_demo_preset() -> None:
-    preset_name = st.session_state.get("demo_preset", "Custom (Manual Input)")
-    preset = DEMO_PRESETS.get(preset_name)
+    preset = DEMO_PRESETS.get(st.session_state.get("demo_preset", "Custom (Edit Manually)"))
     if preset:
         for k, v in preset.items():
             st.session_state[k] = v
 
 
 # ---------------------------------------------------------------------------
-# Financial & Shariah Calculation Functions
+# Financial & Shariah Engines
 # ---------------------------------------------------------------------------
-def compute_risk_score(age: int, horizon_years: int, income_stability: str, drawdown_reaction: str, knowledge_level: str) -> int:
-    """Compute a deterministic risk score (1-100) from investor profile responses."""
+def compute_risk_score_breakdown(
+    age: int,
+    horizon_years: int,
+    income_stability: str,
+    drawdown_reaction: str,
+    knowledge_level: str,
+) -> tuple:
+    """Return total risk score (1-100) and factor-by-factor point breakdown."""
     age_pts = 20 if age <= 24 else (16 if age <= 30 else (11 if age <= 40 else 6))
-    horizon_pts = 30 if horizon_years >= 8 else (24 if horizon_years >= 5 else (16 if horizon_years >= 3 else (10 if horizon_years >= 2 else 4)))
-
+    horizon_pts = (
+        30 if horizon_years >= 8 else (
+            24 if horizon_years >= 5 else (
+                16 if horizon_years >= 3 else (
+                    10 if horizon_years >= 2 else 4
+                )
+            )
+        )
+    )
     stability_map = {
         "Salaried (Fixed Monthly Income)": 15,
         "Freelancer (Variable Remittances)": 10,
@@ -345,18 +327,18 @@ def compute_risk_score(age: int, horizon_years: int, income_stability: str, draw
         "Experienced (Familiar with PSX / ETFs)": 10,
     }
 
-    total_score = (
-        age_pts
-        + horizon_pts
-        + stability_map.get(income_stability, 10)
-        + drawdown_map.get(drawdown_reaction, 12)
-        + knowledge_map.get(knowledge_level, 4)
-    )
-    return int(np.clip(total_score, 1, 100))
+    factors = [
+        {"Factor": "Time Horizon", "Points": horizon_pts, "Max": 30},
+        {"Factor": "Market Drop Reaction", "Points": drawdown_map.get(drawdown_reaction, 12), "Max": 25},
+        {"Factor": "Age Group", "Points": age_pts, "Max": 20},
+        {"Factor": "Income Stability", "Points": stability_map.get(income_stability, 10), "Max": 15},
+        {"Factor": "Investing Knowledge", "Points": knowledge_map.get(knowledge_level, 4), "Max": 10},
+    ]
+    total = int(np.clip(sum(f["Points"] for f in factors), 1, 100))
+    return total, pd.DataFrame(factors)
 
 
 def select_portfolio(risk_score: int) -> tuple:
-    """Map a risk score (1-100) to one of the five BachatWise Shariah portfolios."""
     for name, cfg in MODEL_PORTFOLIOS.items():
         low, high = cfg["score_range"]
         if low <= risk_score <= high:
@@ -365,7 +347,6 @@ def select_portfolio(risk_score: int) -> tuple:
 
 
 def portfolio_expected_metrics(weights: dict) -> tuple:
-    """Calculate weighted expected annual return (gross) and approximate portfolio volatility."""
     gross_return = sum(weights[a] * ASSET_ASSUMPTIONS[a]["expected_return"] for a in weights)
     w_mm = weights["Islamic Money Market Funds"]
     w_sk = weights["Govt. Ijarah Sukuk"]
@@ -390,68 +371,58 @@ def simulate_wealth_projection(
     advisory_fee: float,
     inflation_rate: float,
 ) -> pd.DataFrame:
-    """Project year-by-year compounding applying gross monthly return and explicit monthly advisory fee."""
     monthly_gross = gross_annual_return / 12.0
     monthly_fee_rate = advisory_fee / 12.0
 
-    rows = []
     balance = float(initial_deposit)
     total_contributed = float(initial_deposit)
     cumulative_fees = 0.0
 
-    rows.append({
+    rows = [{
         "Year": 0,
-        "Total Contributed (PKR)": round(total_contributed, 0),
-        "BachatWise Net Value (PKR)": round(balance, 0),
-        "Idle Bank Cash (0% Nominal)": round(total_contributed, 0),
-        "Real Purchasing Power (PKR)": round(balance, 0),
-        "Cumulative Advisory Fee (PKR)": 0.0,
-    })
+        "Total Contributed": round(total_contributed, 0),
+        "BachatWise Net Value": round(balance, 0),
+        "Idle Cash (0% Return)": round(total_contributed, 0),
+        "Inflation-Adjusted Value": round(balance, 0),
+        "Cumulative Fees": 0.0,
+    }]
 
     for yr in range(1, years + 1):
         for _ in range(12):
-            balance += monthly_contribution
-            total_contributed += monthly_contribution
+            balance += float(monthly_contribution)
+            total_contributed += float(monthly_contribution)
             balance *= (1.0 + monthly_gross)
-            fee_this_month = balance * monthly_fee_rate
-            balance -= fee_this_month
-            cumulative_fees += fee_this_month
+            fee_month = balance * monthly_fee_rate
+            balance -= fee_month
+            cumulative_fees += fee_month
 
         real_value = balance / ((1.0 + inflation_rate) ** yr)
         rows.append({
             "Year": yr,
-            "Total Contributed (PKR)": round(total_contributed, 0),
-            "BachatWise Net Value (PKR)": round(balance, 0),
-            "Idle Bank Cash (0% Nominal)": round(total_contributed, 0),
-            "Real Purchasing Power (PKR)": round(real_value, 0),
-            "Cumulative Advisory Fee (PKR)": round(cumulative_fees, 0),
+            "Total Contributed": round(total_contributed, 0),
+            "BachatWise Net Value": round(balance, 0),
+            "Idle Cash (0% Return)": round(total_contributed, 0),
+            "Inflation-Adjusted Value": round(real_value, 0),
+            "Cumulative Fees": round(cumulative_fees, 0),
         })
 
     return pd.DataFrame(rows)
 
 
-def calculate_shariah_obligations(
-    portfolio_value: float,
-    weights: dict,
-    nisab_pkr: float,
-    purification_ratio: float = PURIFICATION_RATIO,
-) -> dict:
-    """Estimate annual dividend purification charity and Nisab-adjusted Zakat."""
+def calculate_shariah_obligations(portfolio_value: float, weights: dict, nisab_pkr: float) -> dict:
     equity_value = portfolio_value * weights["KMI-30 Shariah Equity ETFs"]
-    annual_equity_dividends = equity_value * ASSET_ASSUMPTIONS["KMI-30 Shariah Equity ETFs"]["dividend_yield"]
-    purification_charity = annual_equity_dividends * purification_ratio
+    annual_dividends = equity_value * ASSET_ASSUMPTIONS["KMI-30 Shariah Equity ETFs"]["dividend_yield"]
+    purification_charity = annual_dividends * PURIFICATION_RATIO
 
-    # Zakatable proxy: 100% of money market & Sukuk + 40% proxy for zakatable corporate current assets in ETFs
     zakatable_assets = (
         portfolio_value * weights["Islamic Money Market Funds"]
         + portfolio_value * weights["Govt. Ijarah Sukuk"]
         + equity_value * 0.40
     )
     zakat_payable = zakatable_assets * ZAKAT_RATE if portfolio_value >= nisab_pkr else 0.0
-
     return {
         "equity_value": equity_value,
-        "annual_dividends": annual_equity_dividends,
+        "annual_dividends": annual_dividends,
         "purification_charity": purification_charity,
         "zakatable_assets": zakatable_assets,
         "zakat_payable": zakat_payable,
@@ -466,16 +437,14 @@ def simulate_drift_rebalancing(
     sukuk_shock_pct: float,
     equity_shock_pct: float,
 ) -> tuple:
-    """Simulate market price movements and check whether ±5% drift rebalancing triggers."""
     shocks = {
         "Islamic Money Market Funds": mm_shock_pct / 100.0,
         "Govt. Ijarah Sukuk": sukuk_shock_pct / 100.0,
         "KMI-30 Shariah Equity ETFs": equity_shock_pct / 100.0,
     }
-
     drifted_values = {
-        asset: portfolio_value * target_weights[asset] * (1.0 + shocks[asset])
-        for asset in target_weights
+        a: portfolio_value * target_weights[a] * (1.0 + shocks[a])
+        for a in target_weights
     }
     new_total = max(sum(drifted_values.values()), 1.0)
 
@@ -489,17 +458,17 @@ def simulate_drift_rebalancing(
         target_pkr = new_total * t_w
         trade_pkr = target_pkr - drifted_values[asset]
         records.append({
-            "Asset Class": asset,
+            "Asset Class": ASSET_ASSUMPTIONS[asset]["short"],
+            "Full Name": asset,
             "Target Weight (%)": round(t_w * 100, 1),
             "Drifted Weight (%)": round(d_w * 100, 1),
             "Drift (% pts)": round(drift * 100, 1),
             "Current Value (PKR)": round(drifted_values[asset], 0),
-            "Rebalance Trade (PKR)": round(trade_pkr, 0),
+            "Trade Amount (PKR)": round(trade_pkr, 0),
             "Action": "Buy" if trade_pkr > 100 else ("Sell" if trade_pkr < -100 else "Hold"),
         })
 
-    rebalance_triggered = max_abs_drift > DRIFT_THRESHOLD
-    return pd.DataFrame(records), rebalance_triggered, new_total, max_abs_drift * 100
+    return pd.DataFrame(records), (max_abs_drift > DRIFT_THRESHOLD), new_total, max_abs_drift * 100
 
 
 def compute_platform_economics(
@@ -515,7 +484,6 @@ def compute_platform_economics(
     cac_per_user: float,
     compliance_audit_cost: float,
 ) -> dict:
-    """Compute BachatWise annual revenue, operating costs, EBITDA, and break-even users."""
     total_aum = active_users * avg_aum_per_user
     advisory_rev = total_aum * (advisory_fee_pct / 100.0)
     plus_subscribers = int(round(active_users * (plus_adoption_pct / 100.0)))
@@ -554,116 +522,152 @@ def compute_platform_economics(
         "cost_per_user": total_costs / active_users if active_users > 0 else 0.0,
         "profit_per_user": ebitda / active_users if active_users > 0 else 0.0,
         "breakeven_users": breakeven_users,
-        "contribution_per_user": contribution_per_user,
     }
 
 
 @st.cache_data
 def get_synthetic_investor_cohort() -> pd.DataFrame:
-    """Rich, self-contained synthetic cohort of 12 Pakistani retail investors for clear demonstration."""
-    data = [
-        {"Investor ID": "BW-1001", "Name": "Ayesha Siddiqui", "City": "Lahore", "Age": 26, "Segment": "Salaried", "Financial Goal": "Emergency Fund", "Horizon (Yrs)": 2, "Risk Score": 32, "Assigned Portfolio": "Moderately Conservative", "Initial Deposit (PKR)": 25000, "Monthly Deposit (PKR)": 15000, "Current Balance (PKR)": 115000, "Plus Member": "Yes"},
-        {"Investor ID": "BW-1002", "Name": "Hamza Tariq", "City": "Islamabad", "Age": 23, "Segment": "Freelancer", "Financial Goal": "Long-Term Wealth", "Horizon (Yrs)": 8, "Risk Score": 82, "Assigned Portfolio": "Aggressive Growth", "Initial Deposit (PKR)": 30000, "Monthly Deposit (PKR)": 22000, "Current Balance (PKR)": 195000, "Plus Member": "Yes"},
-        {"Investor ID": "BW-1003", "Name": "Zainab Malik", "City": "Karachi", "Age": 21, "Segment": "Student", "Financial Goal": "Higher Education", "Horizon (Yrs)": 4, "Risk Score": 54, "Assigned Portfolio": "Balanced", "Initial Deposit (PKR)": 5000, "Monthly Deposit (PKR)": 5000, "Current Balance (PKR)": 42000, "Plus Member": "No"},
-        {"Investor ID": "BW-1004", "Name": "Bilal Ahmed", "City": "Lahore", "Age": 34, "Segment": "Salaried", "Financial Goal": "Home Down Payment", "Horizon (Yrs)": 6, "Risk Score": 68, "Assigned Portfolio": "Growth", "Initial Deposit (PKR)": 150000, "Monthly Deposit (PKR)": 35000, "Current Balance (PKR)": 410000, "Plus Member": "Yes"},
-        {"Investor ID": "BW-1005", "Name": "Hira Nawaz", "City": "Faisalabad", "Age": 28, "Segment": "Freelancer", "Financial Goal": "Long-Term Wealth", "Horizon (Yrs)": 7, "Risk Score": 71, "Assigned Portfolio": "Growth", "Initial Deposit (PKR)": 20000, "Monthly Deposit (PKR)": 18000, "Current Balance (PKR)": 164000, "Plus Member": "Yes"},
-        {"Investor ID": "BW-1006", "Name": "Usman Qureshi", "City": "Karachi", "Age": 42, "Segment": "Salaried", "Financial Goal": "Emergency Fund", "Horizon (Yrs)": 2, "Risk Score": 18, "Assigned Portfolio": "Conservative", "Initial Deposit (PKR)": 100000, "Monthly Deposit (PKR)": 20000, "Current Balance (PKR)": 260000, "Plus Member": "No"},
-        {"Investor ID": "BW-1007", "Name": "Saadullah Khan", "City": "Peshawar", "Age": 22, "Segment": "Student", "Financial Goal": "Higher Education", "Horizon (Yrs)": 3, "Risk Score": 48, "Assigned Portfolio": "Balanced", "Initial Deposit (PKR)": 3000, "Monthly Deposit (PKR)": 4000, "Current Balance (PKR)": 29000, "Plus Member": "No"},
-        {"Investor ID": "BW-1008", "Name": "Mariam Farooq", "City": "Islamabad", "Age": 31, "Segment": "Salaried", "Financial Goal": "Home Down Payment", "Horizon (Yrs)": 5, "Risk Score": 59, "Assigned Portfolio": "Balanced", "Initial Deposit (PKR)": 80000, "Monthly Deposit (PKR)": 25000, "Current Balance (PKR)": 235000, "Plus Member": "Yes"},
-        {"Investor ID": "BW-1009", "Name": "Daniyal Raza", "City": "Lahore", "Age": 24, "Segment": "Freelancer", "Financial Goal": "Long-Term Wealth", "Horizon (Yrs)": 10, "Risk Score": 88, "Assigned Portfolio": "Aggressive Growth", "Initial Deposit (PKR)": 40000, "Monthly Deposit (PKR)": 30000, "Current Balance (PKR)": 285000, "Plus Member": "Yes"},
-        {"Investor ID": "BW-1010", "Name": "Sana Javed", "City": "Multan", "Age": 29, "Segment": "Salaried", "Financial Goal": "Emergency Fund", "Horizon (Yrs)": 2, "Risk Score": 36, "Assigned Portfolio": "Moderately Conservative", "Initial Deposit (PKR)": 15000, "Monthly Deposit (PKR)": 10000, "Current Balance (PKR)": 88000, "Plus Member": "No"},
-        {"Investor ID": "BW-1011", "Name": "Hassan Raza", "City": "Karachi", "Age": 20, "Segment": "Student", "Financial Goal": "Long-Term Wealth", "Horizon (Yrs)": 6, "Risk Score": 64, "Assigned Portfolio": "Growth", "Initial Deposit (PKR)": 2000, "Monthly Deposit (PKR)": 3500, "Current Balance (PKR)": 24000, "Plus Member": "No"},
-        {"Investor ID": "BW-1012", "Name": "Fariha Sheikh", "City": "Rawalpindi", "Age": 36, "Segment": "Freelancer", "Financial Goal": "Home Down Payment", "Horizon (Yrs)": 5, "Risk Score": 52, "Assigned Portfolio": "Balanced", "Initial Deposit (PKR)": 50000, "Monthly Deposit (PKR)": 20000, "Current Balance (PKR)": 192000, "Plus Member": "No"},
+    """12 synthetic Pakistani investors scored dynamically by the actual app engine."""
+    raw_users = [
+        ("BW-1001", "Usman Qureshi", "Karachi", 45, "Salaried", "Salaried (Fixed Monthly Income)", "Emergency Fund", 1, "Withdraw everything immediately to avoid losses", "Beginner (First-time investor)", 100000, 20000, 260000, "No"),
+        ("BW-1002", "Sana Javed", "Multan", 31, "Salaried", "Salaried (Fixed Monthly Income)", "Emergency Fund", 1, "Pause deposits and wait until the market recovers", "Beginner (First-time investor)", 15000, 10000, 88000, "No"),
+        ("BW-1003", "Ayesha Siddiqui", "Lahore", 27, "Salaried", "Salaried (Fixed Monthly Income)", "Emergency Fund", 2, "Pause deposits and wait until the market recovers", "Beginner (First-time investor)", 25000, 15000, 115000, "Yes"),
+        ("BW-1004", "Fariha Sheikh", "Rawalpindi", 36, "Freelancer", "Freelancer (Variable Remittances)", "Home Down Payment", 5, "Pause deposits and wait until the market recovers", "Beginner (First-time investor)", 50000, 20000, 192000, "No"),
+        ("BW-1005", "Saadullah Khan", "Peshawar", 22, "Student", "University Student (Part-Time / Allowance)", "Higher Education", 3, "Pause deposits and wait until the market recovers", "Beginner (First-time investor)", 3000, 4000, 29000, "No"),
+        ("BW-1006", "Mariam Farooq", "Islamabad", 31, "Salaried", "Salaried (Fixed Monthly Income)", "Home Down Payment", 5, "Pause deposits and wait until the market recovers", "Intermediate (Know mutual funds / Sukuk)", 80000, 25000, 235000, "Yes"),
+        ("BW-1007", "Zainab Malik", "Karachi", 21, "Student", "University Student (Part-Time / Allowance)", "Higher Education", 4, "Stay invested and continue regular Raast deposits", "Intermediate (Know mutual funds / Sukuk)", 5000, 5000, 42000, "No"),
+        ("BW-1008", "Hira Nawaz", "Faisalabad", 28, "Freelancer", "Freelancer (Variable Remittances)", "Long-Term Halal Wealth", 7, "Stay invested and continue regular Raast deposits", "Intermediate (Know mutual funds / Sukuk)", 20000, 18000, 164000, "Yes"),
+        ("BW-1009", "Bilal Ahmed", "Lahore", 34, "Salaried", "Salaried (Fixed Monthly Income)", "Home Down Payment", 7, "Stay invested and continue regular Raast deposits", "Experienced (Familiar with PSX / ETFs)", 150000, 40000, 410000, "Yes"),
+        ("BW-1010", "Hassan Raza", "Karachi", 20, "Student", "University Student (Part-Time / Allowance)", "Long-Term Halal Wealth", 6, "Stay invested and continue regular Raast deposits", "Intermediate (Know mutual funds / Sukuk)", 2000, 3500, 24000, "No"),
+        ("BW-1011", "Daniyal Raza", "Lahore", 24, "Freelancer", "Freelancer (Variable Remittances)", "Long-Term Halal Wealth", 10, "Invest extra cash to buy KMI-30 ETFs at lower prices", "Intermediate (Know mutual funds / Sukuk)", 40000, 30000, 285000, "Yes"),
+        ("BW-1012", "Hamza Tariq", "Islamabad", 23, "Freelancer", "Freelancer (Variable Remittances)", "Long-Term Halal Wealth", 10, "Invest extra cash to buy KMI-30 ETFs at lower prices", "Experienced (Familiar with PSX / ETFs)", 30000, 24000, 195000, "Yes"),
     ]
-    return pd.DataFrame(data)
+
+    rows = []
+    for uid, name, city, age_u, seg, inc_key, goal, horizon, drawdown, know, init_pkr, mo_pkr, bal_pkr, plus in raw_users:
+        score, _ = compute_risk_score_breakdown(age_u, horizon, inc_key, drawdown, know)
+        tier, _ = select_portfolio(score)
+        rows.append({
+            "ID": uid,
+            "Name": name,
+            "City": city,
+            "Age": age_u,
+            "Segment": seg,
+            "Goal": goal,
+            "Horizon (Yrs)": horizon,
+            "Risk Score": score,
+            "Portfolio Tier": tier,
+            "Initial (PKR)": init_pkr,
+            "Monthly (PKR)": mo_pkr,
+            "Current Balance (PKR)": bal_pkr,
+            "Plus Member": plus,
+        })
+    return pd.DataFrame(rows)
+
+
+def apply_clean_layout(fig: go.Figure, height: int = 330, title: str = "") -> go.Figure:
+    """Apply consistent, crisp typography and whitespace to every Plotly figure."""
+    fig.update_layout(
+        title=dict(text=f"<b>{title}</b>", x=0.0, font=dict(size=14.5, color=NAVY)) if title else None,
+        height=height,
+        font=dict(family="sans-serif", color=TEXT_DARK, size=12),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="#FFFFFF",
+        margin=dict(l=16, r=16, t=48 if title else 24, b=24),
+    )
+    return fig
 
 
 # ---------------------------------------------------------------------------
-# Sidebar: Branding, One-Click Demo Personas & Funding Setup
+# Sidebar: Simple 3-Step Control Panel
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown(
-        """
-        <div class="sidebar-brand">
-            <div style="font-size:1.35rem; font-weight:800; letter-spacing:-0.3px;">🌙 BachatWise</div>
-            <div style="font-size:0.8rem; color:#CBD5E1; margin-top:2px;">
-                Automated Halal Wealth Tech • Pakistan
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.markdown("### BachatWise Setup")
+    st.caption("Update any field to recalculate all tabs live.")
 
-    st.markdown("#### ⚡ Quick Demo Persona")
     st.selectbox(
-        "Load a sample Pakistani investor:",
+        "1. Try a Demo Profile",
         options=list(DEMO_PRESETS.keys()),
         key="demo_preset",
         on_change=apply_demo_preset,
-        help="Instantly populates the simulator with a realistic investor profile for live demos.",
+        help="Instantly loads a sample Pakistani investor whose label matches the exact algorithm score.",
     )
 
     st.divider()
-    st.markdown("#### 👤 Investor Profile")
-    investor_name = st.text_input("Investor Name", max_chars=40, key="investor_name")
+    st.markdown("**2. Investor Details**")
+    investor_name = st.text_input("Display Name", max_chars=40, key="investor_name")
     age = st.slider("Age (Years)", min_value=18, max_value=55, key="age")
     income_type = st.selectbox("Income Pattern", INCOME_OPTIONS, key="income_type")
-    goal_name = st.selectbox("Primary Financial Goal", GOAL_OPTIONS, key="goal_name")
-    horizon_years = st.slider("Investment Horizon (Years)", min_value=1, max_value=20, key="horizon_years")
+    goal_name = st.selectbox("Financial Goal", GOAL_OPTIONS, key="goal_name")
+    horizon_years = st.slider("Time Horizon (Years)", min_value=1, max_value=20, key="horizon_years")
 
     st.divider()
-    st.markdown("#### 💳 Funding Plan (SBP Raast)")
+    st.markdown("**3. Monthly Plan (SBP Raast)**")
     initial_deposit = st.number_input(
-        "Initial Deposit (PKR, min 1,000)",
+        "Initial Deposit (PKR)",
         min_value=1000,
-        max_value=5000000,
+        max_value=5_000_000,
         step=1000,
         key="initial_deposit",
     )
 
     if income_type == "Freelancer (Variable Remittances)":
         avg_remittance = st.number_input(
-            "Avg. Monthly Freelance Payout (PKR)",
+            "Avg. Monthly Payout (PKR)",
             min_value=10000,
-            max_value=1500000,
+            max_value=1_500_000,
             step=5000,
             key="avg_remittance",
         )
-        auto_save_pct = st.slider("Freelance Auto-Save Rule (%)", min_value=5, max_value=50, key="auto_save_pct")
+        auto_save_pct = st.slider("Auto-Save Rule (%)", min_value=5, max_value=50, key="auto_save_pct")
         monthly_contribution = int(round(avg_remittance * (auto_save_pct / 100.0)))
-        st.info(f"⚡ Auto-Save Rule Active: **PKR {monthly_contribution:,.0f}/month** ({auto_save_pct}% of payouts)")
+        st.info(f"Auto-saves **PKR {monthly_contribution:,.0f} / month**")
     else:
         monthly_contribution = st.number_input(
             "Monthly Contribution (PKR)",
             min_value=1000,
-            max_value=500000,
+            max_value=500_000,
             step=1000,
             key="monthly_contribution",
         )
 
     st.divider()
     st.caption(
-        "**Academic Prototype Disclaimer:** Built for *Financial Innovation & Technology* (Assignment 4). "
-        "All returns, Zakat calculations, and investor records are simulated for educational demonstration."
+        "Academic prototype for *Financial Innovation & Technology* (Assignment 4). "
+        "Simulated data only — not financial, tax, or Shariah legal advice."
     )
 
+# Compute live profile right away so top banner stays synced on every tab
+risk_score, factor_df = compute_risk_score_breakdown(
+    age,
+    horizon_years,
+    income_type,
+    st.session_state["drawdown_reaction"],
+    st.session_state["knowledge_level"],
+)
+profile_name, portfolio_cfg = select_portfolio(risk_score)
+weights = portfolio_cfg["weights"]
+gross_return, est_volatility = portfolio_expected_metrics(weights)
+net_return = gross_return - ADVISORY_FEE_RATE
+
 # ---------------------------------------------------------------------------
-# Main Hero Header
+# Minimal Top Summary Banner (Always Shows Active Profile)
 # ---------------------------------------------------------------------------
+display_name = investor_name.strip() or "Investor"
 st.markdown(
-    """
-    <div class="hero-card">
-        <div class="hero-title">BachatWise — Islamic Robo-Advisory Prototype</div>
-        <div class="hero-sub">
-            An algorithmic Shariah-compliant WealthTech platform for Pakistan: automated behavioral risk profiling,
-            micro-investing via SBP Raast (from PKR 1,000), ±5% drift rebalancing, dividend purification & Zakat estimation,
-            and live business unit economics.
+    f"""
+    <div class="bw-banner">
+        <div>
+            <div class="bw-banner-title">BachatWise — Islamic Robo-Advisor</div>
+            <div class="bw-banner-sub">
+                Active Profile: <b>{display_name}</b> &nbsp;•&nbsp; Goal: {goal_name} ({horizon_years} yrs) &nbsp;•&nbsp; {profile_name} Tier
+            </div>
         </div>
-        <div class="badge-row">
-            <span class="hero-badge">✓ 100% Shariah-Screened</span>
-            <span class="hero-badge">✓ SBP Raast Micro-Investing</span>
-            <span class="hero-badge">✓ 0% Front-End Load (0.75% AUM Fee)</span>
-            <span class="hero-badge">✓ CDC Ring-Fenced Custody</span>
+        <div class="bw-pill-group">
+            <span class="bw-pill">Score: {risk_score}/100</span>
+            <span class="bw-pill">Net Return: {net_return*100:.2f}% p.a.</span>
+            <span class="bw-pill">0% Front-End Load</span>
+            <span class="bw-pill">Shariah-Screened</span>
         </div>
     </div>
     """,
@@ -671,115 +675,241 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# Four Structured Application Tabs
+# Four Clean Navigation Tabs
 # ---------------------------------------------------------------------------
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🎯 1. Risk Profiler & Portfolio",
-    "📈 2. Wealth Growth & Zakat",
-    "⚖️ 3. Auto-Rebalance & Sample Users",
-    "💼 4. Platform Revenue & Break-Even",
+    "Risk & Portfolio",
+    "Wealth & Zakat",
+    "Rebalance & Users",
+    "Business Model",
 ])
 
 # ===========================================================================
-# TAB 1: Algorithmic Risk Profiler & Model Portfolio Allocation
+# TAB 1: Risk Assessment, Frontier & Explainable Breakdown
 # ===========================================================================
 with tab1:
-    st.markdown("### Behavioral Risk Assessment")
-    col_q1, col_q2 = st.columns(2)
-    with col_q1:
-        drawdown_reaction = st.radio(
-            "If Pakistan's KMI-30 Shariah index drops 15% in one month, what would you do?",
-            DRAWDOWN_OPTIONS,
-            key="drawdown_reaction",
-        )
-    with col_q2:
-        knowledge_level = st.radio(
-            "How familiar are you with mutual funds, Sukuk, and PSX ETFs?",
-            KNOWLEDGE_OPTIONS,
-            key="knowledge_level",
-        )
+    with st.container(border=True):
+        st.markdown("#### Quick Behavioral Risk Check")
+        q1, q2 = st.columns(2)
+        with q1:
+            st.radio(
+                "If Pakistan's KMI-30 Shariah index drops 15% in one month, what would you do?",
+                DRAWDOWN_OPTIONS,
+                key="drawdown_reaction",
+            )
+        with q2:
+            st.radio(
+                "How familiar are you with mutual funds, Sukuk, and PSX ETFs?",
+                KNOWLEDGE_OPTIONS,
+                key="knowledge_level",
+            )
 
-    risk_score = compute_risk_score(age, horizon_years, income_type, drawdown_reaction, knowledge_level)
+    # Recompute immediately in case user clicked a radio button on this run
+    risk_score, factor_df = compute_risk_score_breakdown(
+        age, horizon_years, income_type, st.session_state["drawdown_reaction"], st.session_state["knowledge_level"]
+    )
     profile_name, portfolio_cfg = select_portfolio(risk_score)
     weights = portfolio_cfg["weights"]
     gross_return, est_volatility = portfolio_expected_metrics(weights)
     net_return = gross_return - ADVISORY_FEE_RATE
 
-    st.divider()
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Algorithmic Risk Score", f"{risk_score} / 100")
-    m2.metric("Assigned Shariah Profile", profile_name)
-    m3.metric("Expected Net Return (p.a.)", f"{net_return * 100:.2f}%", delta=f"-{ADVISORY_FEE_RATE*100:.2f}% fee")
-    m4.metric("Est. Annual Volatility", f"{est_volatility * 100:.2f}%")
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Risk Score", f"{risk_score} / 100", border=True)
+    k2.metric("Assigned Portfolio", profile_name, border=True)
+    k3.metric("Expected Net Return", f"{net_return*100:.2f}% / yr", delta=f"-{ADVISORY_FEE_RATE*100:.2f}% fee", border=True)
+    k4.metric("Est. Risk (Volatility)", f"{est_volatility*100:.2f}% / yr", border=True)
 
-    st.success(f"**Personalized Strategy for {investor_name or 'Investor'} ({goal_name}):** {portfolio_cfg['summary']}")
+    st.markdown(
+        f'<div class="bw-caption-card"><b>Strategy for {display_name} ({goal_name}):</b> {portfolio_cfg["summary"]}</div>',
+        unsafe_allow_html=True,
+    )
+    st.write("")
 
-    col_gauge, col_donut = st.columns([1.0, 1.15])
+    # Row 1: Risk Gauge + Risk vs Return Frontier
+    r1_left, r1_right = st.columns(2)
 
-    with col_gauge:
-        fig_gauge = go.Figure(
-            go.Indicator(
-                mode="gauge+number",
-                value=risk_score,
-                number={"suffix": " / 100", "font": {"size": 30, "color": NAVY}},
-                title={"text": f"<b>Risk Score Meter</b><br><span style='font-size:13px;color:#475569'>{profile_name} Tier</span>", "font": {"size": 16, "color": NAVY}},
-                gauge={
-                    "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#64748B"},
-                    "bar": {"color": NAVY_MID, "thickness": 0.28},
-                    "bgcolor": "white",
-                    "borderwidth": 1,
-                    "bordercolor": "#E2E8F0",
-                    "steps": [
-                        {"range": [0, 20], "color": "#E2E8F0"},
-                        {"range": [20, 40], "color": "#BFDBFE"},
-                        {"range": [40, 60], "color": "#93C5FD"},
-                        {"range": [60, 80], "color": "#6EE7B7"},
-                        {"range": [80, 100], "color": "#34D399"},
-                    ],
-                },
-            )
-        )
-        fig_gauge.update_layout(height=310, margin=dict(l=20, r=20, t=55, b=15), paper_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(fig_gauge, use_container_width=True, config={"displayModeBar": False})
-
-    with col_donut:
-        assets = list(weights.keys())
-        pct_vals = [weights[a] * 100 for a in assets]
-        fig_donut = go.Figure(
-            data=[
-                go.Pie(
-                    labels=assets,
-                    values=pct_vals,
-                    hole=0.55,
-                    marker=dict(colors=["#94A3B8", STEEL, NAVY_MID], line=dict(color="#FFFFFF", width=2)),
-                    textinfo="percent",
-                    hovertemplate="<b>%{label}</b><br>Target Weight: %{value:.0f}%<extra></extra>",
+    with r1_left:
+        with st.container(border=True):
+            fig_gauge = go.Figure(
+                go.Indicator(
+                    mode="gauge+number",
+                    value=risk_score,
+                    number={"suffix": " / 100", "font": {"size": 30, "color": NAVY}},
+                    gauge={
+                        "axis": {"range": [0, 100], "tickvals": [0, 20, 40, 60, 80, 100], "tickcolor": TEXT_MUTED},
+                        "bar": {"color": NAVY_MID, "thickness": 0.28},
+                        "bgcolor": "#FFFFFF",
+                        "borderwidth": 1,
+                        "bordercolor": GRID_COLOR,
+                        "steps": [
+                            {"range": [0, 20], "color": "#E2E8F0"},
+                            {"range": [20, 40], "color": "#CBD5E1"},
+                            {"range": [40, 60], "color": "#93C5FD"},
+                            {"range": [60, 80], "color": "#5EEAD4"},
+                            {"range": [80, 100], "color": "#14B8A6"},
+                        ],
+                        "threshold": {
+                            "line": {"color": AMBER, "width": 3},
+                            "thickness": 0.85,
+                            "value": risk_score,
+                        },
+                    },
                 )
-            ]
-        )
-        fig_donut.update_layout(
-            title=dict(text=f"<b>{profile_name} Halal Asset Mix</b>", x=0.02, font=dict(size=15, color=NAVY)),
-            height=310,
-            margin=dict(l=10, r=10, t=45, b=10),
-            paper_bgcolor="rgba(0,0,0,0)",
-            legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5),
-            annotations=[dict(text=f"<b>{net_return*100:.1f}%</b><br>Net p.a.", x=0.5, y=0.5, font_size=14, showarrow=False, font_color=NAVY)],
-        )
-        st.plotly_chart(fig_donut, use_container_width=True, config={"displayModeBar": False})
+            )
+            apply_clean_layout(fig_gauge, height=310, title=f"Risk Score Meter — {profile_name}")
+            fig_gauge.update_layout(margin=dict(l=28, r=28, t=55, b=16))
+            st.plotly_chart(fig_gauge, theme=None, width="stretch", config={"displayModeBar": False})
 
-    st.markdown("#### Initial & Monthly Raast Deployment Breakdown (0% Front-End Load)")
-    alloc_df = pd.DataFrame([
-        {
-            "Shariah Asset Class": a,
-            "Strategic Role": ASSET_ASSUMPTIONS[a]["role"],
-            "Target Weight": f"{weights[a]*100:.0f}%",
-            "Initial Allocation (PKR)": f"PKR {initial_deposit * weights[a]:,.0f}",
-            "Monthly Sweep (PKR)": f"PKR {monthly_contribution * weights[a]:,.0f}",
-            "Expected Yield (Gross)": f"{ASSET_ASSUMPTIONS[a]['expected_return']*100:.1f}%",
-        }
-        for a in assets
-    ])
-    st.dataframe(alloc_df, use_container_width=True, hide_index=True)
+    with r1_right:
+        with st.container(border=True):
+            frontier_rows = []
+            for idx, (pname, pcfg) in enumerate(MODEL_PORTFOLIOS.items()):
+                g_ret, vol = portfolio_expected_metrics(pcfg["weights"])
+                frontier_rows.append({
+                    "Portfolio": pname,
+                    "Volatility": round(vol * 100, 2),
+                    "Net Return": round((g_ret - ADVISORY_FEE_RATE) * 100, 2),
+                    "Active": pname == profile_name,
+                    "Pos": "top center" if idx % 2 == 0 else "bottom center",
+                })
+            frontier_df = pd.DataFrame(frontier_rows)
+            other_df = frontier_df[~frontier_df["Active"]]
+            active_df = frontier_df[frontier_df["Active"]]
+
+            fig_frontier = go.Figure()
+            fig_frontier.add_trace(
+                go.Scatter(
+                    x=frontier_df["Volatility"],
+                    y=frontier_df["Net Return"],
+                    mode="lines",
+                    line=dict(color=SLATE, width=2, dash="dash"),
+                    hoverinfo="skip",
+                    showlegend=False,
+                )
+            )
+            fig_frontier.add_trace(
+                go.Scatter(
+                    x=other_df["Volatility"],
+                    y=other_df["Net Return"],
+                    mode="markers+text",
+                    name="Other Tiers",
+                    marker=dict(size=11, color=BLUE, line=dict(color="#FFFFFF", width=2)),
+                    text=other_df["Portfolio"].str.replace("Moderately Conservative", "Mod. Cons."),
+                    textposition=other_df["Pos"],
+                    textfont=dict(size=10.5, color=TEXT_MUTED),
+                    hovertemplate="<b>%{text}</b><br>Risk (Vol): %{x:.2f}%<br>Net Return: %{y:.2f}%<extra></extra>",
+                )
+            )
+            fig_frontier.add_trace(
+                go.Scatter(
+                    x=active_df["Volatility"],
+                    y=active_df["Net Return"],
+                    mode="markers+text",
+                    name="Your Portfolio",
+                    marker=dict(size=19, color=TEAL, symbol="star", line=dict(color="#FFFFFF", width=1.5)),
+                    text=["YOUR TIER"],
+                    textposition="top center",
+                    textfont=dict(size=11, color=TEAL),
+                    hovertemplate=f"<b>{profile_name} (Selected)</b><br>Risk (Vol): %{{x:.2f}}%<br>Net Return: %{{y:.2f}}%<extra></extra>",
+                )
+            )
+            apply_clean_layout(fig_frontier, height=310, title="Risk vs. Return Frontier (All 5 Portfolios)")
+            fig_frontier.update_xaxes(title="Estimated Risk — Annual Volatility (%)", gridcolor=GRID_COLOR, zeroline=False)
+            fig_frontier.update_yaxes(title="Expected Net Return (%)", gridcolor=GRID_COLOR, range=[10.5, 16.5])
+            fig_frontier.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1))
+            st.plotly_chart(fig_frontier, theme=None, width="stretch", config={"displayModeBar": False})
+
+    # Row 2: Explainable Score Breakdown + Donut Allocation
+    r2_left, r2_right = st.columns(2)
+
+    with r2_left:
+        with st.container(border=True):
+            plot_factors = factor_df.sort_values("Points", ascending=True).copy()
+            plot_factors["Label"] = plot_factors.apply(lambda r: f"{int(r['Points'])} / {int(r['Max'])} pts", axis=1)
+            fig_factors = go.Figure()
+            fig_factors.add_trace(
+                go.Bar(
+                    y=plot_factors["Factor"],
+                    x=plot_factors["Max"],
+                    orientation="h",
+                    name="Max Possible",
+                    marker_color="#F1F5F9",
+                    hoverinfo="skip",
+                )
+            )
+            fig_factors.add_trace(
+                go.Bar(
+                    y=plot_factors["Factor"],
+                    x=plot_factors["Points"],
+                    orientation="h",
+                    name="Your Points",
+                    marker_color=NAVY_MID,
+                    text=plot_factors["Label"],
+                    textposition="outside",
+                    hovertemplate="<b>%{y}</b>: %{x} pts<extra></extra>",
+                )
+            )
+            apply_clean_layout(fig_factors, height=295, title="How Your Risk Score Was Calculated")
+            fig_factors.update_layout(barmode="overlay", showlegend=False)
+            fig_factors.update_xaxes(range=[0, 36], gridcolor=GRID_COLOR, title="Score Points (Total = 100 max)")
+            fig_factors.update_yaxes(title="")
+            st.plotly_chart(fig_factors, theme=None, width="stretch", config={"displayModeBar": False})
+
+    with r2_right:
+        with st.container(border=True):
+            assets = list(weights.keys())
+            fig_donut = go.Figure(
+                data=[
+                    go.Pie(
+                        labels=[ASSET_ASSUMPTIONS[a]["short"] for a in assets],
+                        values=[weights[a] * 100 for a in assets],
+                        hole=0.60,
+                        marker=dict(
+                            colors=[ASSET_ASSUMPTIONS[a]["color"] for a in assets],
+                            line=dict(color="#FFFFFF", width=2.5),
+                        ),
+                        textinfo="percent",
+                        hovertemplate="<b>%{label}</b><br>Target Weight: %{value:.0f}%<extra></extra>",
+                    )
+                ]
+            )
+            apply_clean_layout(fig_donut, height=295, title=f"Halal Asset Allocation ({profile_name})")
+            fig_donut.update_layout(
+                legend=dict(orientation="h", yanchor="bottom", y=-0.12, xanchor="center", x=0.5),
+                annotations=[
+                    dict(
+                        text=f"<b>{net_return*100:.1f}%</b><br><span style='font-size:11px;color:#475569'>Net p.a.</span>",
+                        x=0.5, y=0.5, font_size=16, showarrow=False, font_color=NAVY,
+                    )
+                ],
+            )
+            st.plotly_chart(fig_donut, theme=None, width="stretch", config={"displayModeBar": False})
+
+    # Clean deployment table
+    with st.container(border=True):
+        st.markdown("#### Your Initial & Monthly Raast Split")
+        alloc_df = pd.DataFrame([
+            {
+                "Asset Class": a,
+                "Role": ASSET_ASSUMPTIONS[a]["role"],
+                "Weight (%)": weights[a] * 100,
+                "Initial Deposit": round(initial_deposit * weights[a]),
+                "Monthly Sweep": round(monthly_contribution * weights[a]),
+                "Expected Yield (%)": ASSET_ASSUMPTIONS[a]["expected_return"] * 100,
+            }
+            for a in assets
+        ])
+        st.dataframe(
+            alloc_df,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Weight (%)": st.column_config.ProgressColumn("Target Weight", min_value=0, max_value=100, format="%.0f%%"),
+                "Initial Deposit": st.column_config.NumberColumn("Initial Deposit", format="PKR %,d"),
+                "Monthly Sweep": st.column_config.NumberColumn("Monthly Deposit", format="PKR %,d"),
+                "Expected Yield (%)": st.column_config.NumberColumn("Gross Yield", format="%.1f%%"),
+            },
+        )
 
     with st.expander("Compare All 5 BachatWise Shariah Model Portfolios"):
         compare_rows = []
@@ -787,25 +917,37 @@ with tab1:
             g_ret, vol = portfolio_expected_metrics(pcfg["weights"])
             compare_rows.append({
                 "Portfolio Tier": pname,
-                "Risk Score Range": f"{pcfg['score_range'][0]}–{pcfg['score_range'][1]}",
-                "Money Market": f"{pcfg['weights']['Islamic Money Market Funds']*100:.0f}%",
-                "Ijarah Sukuk": f"{pcfg['weights']['Govt. Ijarah Sukuk']*100:.0f}%",
-                "KMI-30 Equity": f"{pcfg['weights']['KMI-30 Shariah Equity ETFs']*100:.0f}%",
-                "Expected Net Return": f"{(g_ret - ADVISORY_FEE_RATE)*100:.2f}%",
-                "Est. Volatility": f"{vol*100:.2f}%",
+                "Score Range": f"{pcfg['score_range'][0]}–{pcfg['score_range'][1]}",
+                "Money Market": pcfg["weights"]["Islamic Money Market Funds"] * 100,
+                "Ijarah Sukuk": pcfg["weights"]["Govt. Ijarah Sukuk"] * 100,
+                "KMI-30 Equity": pcfg["weights"]["KMI-30 Shariah Equity ETFs"] * 100,
+                "Net Return (%)": (g_ret - ADVISORY_FEE_RATE) * 100,
+                "Est. Volatility (%)": vol * 100,
             })
-        st.dataframe(pd.DataFrame(compare_rows), use_container_width=True, hide_index=True)
+        st.dataframe(
+            pd.DataFrame(compare_rows),
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Money Market": st.column_config.NumberColumn(format="%.0f%%"),
+                "Ijarah Sukuk": st.column_config.NumberColumn(format="%.0f%%"),
+                "KMI-30 Equity": st.column_config.NumberColumn(format="%.0f%%"),
+                "Net Return (%)": st.column_config.NumberColumn(format="%.2f%%"),
+                "Est. Volatility (%)": st.column_config.NumberColumn(format="%.2f%%"),
+            },
+        )
+        st.caption("Scoring note: With the Assignment 3 point weights, the lowest possible score is 24 (Moderately Conservative tier).")
 
 # ===========================================================================
-# TAB 2: Wealth Projection, Dividend Purification & Zakat Estimator
+# TAB 2: Wealth Projection & Shariah Compliance
 # ===========================================================================
 with tab2:
-    st.markdown("### Compound Wealth Growth vs. Idle Bank Savings")
-    c_inp1, c_inp2 = st.columns(2)
-    with c_inp1:
-        inflation_pct = st.slider("Assumed Annual Inflation in Pakistan (%)", min_value=4.0, max_value=20.0, value=9.0, step=0.5)
-    with c_inp2:
-        nisab_pkr = st.number_input("Silver Nisab Threshold for Zakat (PKR)", min_value=50000, max_value=1000000, value=180000, step=10000)
+    with st.container(border=True):
+        c1, c2 = st.columns(2)
+        with c1:
+            inflation_pct = st.slider("Expected Annual Inflation in Pakistan (%)", 4.0, 20.0, 9.0, 0.5)
+        with c2:
+            nisab_pkr = st.number_input("Silver Nisab Threshold (PKR)", 50000, 1_000_000, 180000, 10000)
 
     proj_df = simulate_wealth_projection(
         initial_deposit=initial_deposit,
@@ -817,112 +959,143 @@ with tab2:
     )
 
     final_row = proj_df.iloc[-1]
-    final_value = final_row["BachatWise Net Value (PKR)"]
-    total_contributed = final_row["Total Contributed (PKR)"]
+    final_value = final_row["BachatWise Net Value"]
+    total_contributed = final_row["Total Contributed"]
     total_profit = final_value - total_contributed
-    total_fees_paid = final_row["Cumulative Advisory Fee (PKR)"]
+    total_fees = final_row["Cumulative Fees"]
     gain_pct = (total_profit / total_contributed * 100.0) if total_contributed > 0 else 0.0
 
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric(f"Projected Value (Year {horizon_years})", f"PKR {final_value:,.0f}")
-    k2.metric("Total Cash Contributed", f"PKR {total_contributed:,.0f}")
-    k3.metric("Estimated Halal Profit", f"PKR {total_profit:,.0f}", delta=f"+{gain_pct:.1f}% net gain")
-    k4.metric("Inflation-Adjusted Value", f"PKR {final_row['Real Purchasing Power (PKR)']:,.0f}")
+    w1, w2, w3, w4 = st.columns(4)
+    w1.metric(f"Projected Value (Year {horizon_years})", f"PKR {final_value:,.0f}", border=True)
+    w2.metric("Total Cash Contributed", f"PKR {total_contributed:,.0f}", border=True)
+    w3.metric("Estimated Halal Profit", f"PKR {total_profit:,.0f}", delta=f"+{gain_pct:.1f}% gain", border=True)
+    w4.metric("Inflation-Adjusted Value", f"PKR {final_row['Inflation-Adjusted Value']:,.0f}", border=True)
 
-    fig_growth = go.Figure()
-    fig_growth.add_trace(
-        go.Scatter(
-            x=proj_df["Year"],
-            y=proj_df["BachatWise Net Value (PKR)"],
-            mode="lines+markers",
-            name="BachatWise Halal Portfolio (Net of 0.75% Fee)",
-            line=dict(color=NAVY_MID, width=3),
-            fill="tozeroy",
-            fillcolor="rgba(59, 130, 246, 0.10)",
-            hovertemplate="Year %{x}<br><b>BachatWise Net:</b> PKR %{y:,.0f}<extra></extra>",
+    with st.container(border=True):
+        fig_growth = go.Figure()
+        fig_growth.add_trace(
+            go.Scatter(
+                x=proj_df["Year"],
+                y=proj_df["BachatWise Net Value"],
+                mode="lines+markers",
+                name="BachatWise Portfolio (Net of 0.75% Fee)",
+                line=dict(color=NAVY_MID, width=3),
+                fill="tozeroy",
+                fillcolor="rgba(15, 118, 110, 0.10)",
+                hovertemplate="Year %{x}<br><b>BachatWise Net:</b> PKR %{y:,.0f}<extra></extra>",
+            )
         )
-    )
-    fig_growth.add_trace(
-        go.Scatter(
-            x=proj_df["Year"],
-            y=proj_df["Real Purchasing Power (PKR)"],
-            mode="lines+markers",
-            name=f"Real Purchasing Power ({inflation_pct:.1f}% CPI)",
-            line=dict(color=EMERALD_DARK, width=2.4, dash="dot"),
-            hovertemplate="Year %{x}<br><b>Real Value:</b> PKR %{y:,.0f}<extra></extra>",
+        fig_growth.add_trace(
+            go.Scatter(
+                x=proj_df["Year"],
+                y=proj_df["Inflation-Adjusted Value"],
+                mode="lines+markers",
+                name=f"Real Value ({inflation_pct:.1f}% Inflation)",
+                line=dict(color=TEAL, width=2.4, dash="dot"),
+                hovertemplate="Year %{x}<br><b>Real Value:</b> PKR %{y:,.0f}<extra></extra>",
+            )
         )
-    )
-    fig_growth.add_trace(
-        go.Scatter(
-            x=proj_df["Year"],
-            y=proj_df["Idle Bank Cash (0% Nominal)"],
-            mode="lines",
-            name="Idle Bank Account / Committee (0% Return)",
-            line=dict(color="#64748B", width=2, dash="dash"),
-            hovertemplate="Year %{x}<br><b>Cash Contributed:</b> PKR %{y:,.0f}<extra></extra>",
+        fig_growth.add_trace(
+            go.Scatter(
+                x=proj_df["Year"],
+                y=proj_df["Idle Cash (0% Return)"],
+                mode="lines",
+                name="Idle Bank Cash (0% Return)",
+                line=dict(color=SLATE, width=2, dash="dash"),
+                hovertemplate="Year %{x}<br><b>Idle Cash:</b> PKR %{y:,.0f}<extra></extra>",
+            )
         )
-    )
-    fig_growth.update_layout(
-        title=dict(text=f"<b>{horizon_years}-Year Compounding Trajectory ({profile_name} Portfolio)</b>", font=dict(size=15, color=NAVY)),
-        xaxis_title="Investment Year",
-        yaxis_title="Portfolio Value (PKR)",
-        hovermode="x unified",
-        height=400,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        yaxis=dict(gridcolor="#E2E8F0", tickformat=","),
-        xaxis=dict(dtick=1, gridcolor="#F1F5F9"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-        margin=dict(l=20, r=20, t=65, b=20),
-    )
-    st.plotly_chart(fig_growth, use_container_width=True, config={"displayModeBar": False})
+        apply_clean_layout(fig_growth, height=370, title=f"{horizon_years}-Year Compounding Projection ({profile_name})")
+        fig_growth.update_layout(
+            hovermode="x unified",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        )
+        fig_growth.update_xaxes(title="Year", dtick=1, gridcolor="#F1F5F9")
+        fig_growth.update_yaxes(title="Portfolio Value (PKR)", tickformat=",", gridcolor=GRID_COLOR)
+        st.plotly_chart(fig_growth, theme=None, width="stretch", config={"displayModeBar": False})
 
-    st.divider()
-    st.markdown("### 🕌 Automated Shariah Purification & Zakat Estimator (Year-End Projection)")
-    shariah = calculate_shariah_obligations(final_value, weights, nisab_pkr)
+    b_left, b_right = st.columns([1.15, 1.0])
 
-    s1, s2, s3 = st.columns(3)
-    s1.metric("Est. Annual Equity Dividends", f"PKR {shariah['annual_dividends']:,.0f}")
-    s2.metric("Charity Purification (1.5%)", f"PKR {shariah['purification_charity']:,.0f}")
-    s3.metric(
-        "Estimated Annual Zakat (2.5%)",
-        f"PKR {shariah['zakat_payable']:,.0f}",
-        delta="Above Silver Nisab" if shariah["above_nisab"] else "Below Nisab (PKR 0)",
-    )
+    with b_left:
+        with st.container(border=True):
+            split_df = pd.DataFrame({
+                "Component": ["Cumulative Fees", "Halal Profit Earned", "Cash Contributed"],
+                "PKR": [total_fees, total_profit, total_contributed],
+                "Color": [SLATE, TEAL, NAVY_MID],
+            })
+            fig_split = go.Figure(
+                go.Bar(
+                    y=split_df["Component"],
+                    x=split_df["PKR"],
+                    orientation="h",
+                    marker_color=split_df["Color"],
+                    text=[f"PKR {v:,.0f}" for v in split_df["PKR"]],
+                    textposition="outside",
+                    hovertemplate="<b>%{y}</b>: PKR %{x:,.0f}<extra></extra>",
+                )
+            )
+            apply_clean_layout(fig_split, height=255, title=f"Where Your Year-{horizon_years} Wealth Comes From")
+            max_x = max(split_df["PKR"]) * 1.28 if len(split_df) else 100
+            fig_split.update_xaxes(range=[0, max_x], tickformat=",", gridcolor=GRID_COLOR, title="PKR")
+            fig_split.update_yaxes(title="")
+            st.plotly_chart(fig_split, theme=None, width="stretch", config={"displayModeBar": False})
 
-    st.markdown(
-        f"""
-        <div class="shariah-card">
-            <b>How BachatWise Calculates Islamic Compliance:</b><br>
-            • <b>Dividend Purification:</b> 1.5% of KMI-30 equity dividends (well below the 5% SECP/AAOIFI non-compliant income ceiling) is flagged for charity.<br>
-            • <b>Zakatable Base:</b> 100% of Islamic Money Market & Ijarah Sukuk holdings plus a 40% current-asset proxy on equity ETFs = <b>PKR {shariah['zakatable_assets']:,.0f}</b>.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with b_right:
+        with st.container(border=True):
+            st.markdown(f"#### Shariah Purification & Zakat (Year {horizon_years})")
+            shariah = calculate_shariah_obligations(final_value, weights, nisab_pkr)
+            s1, s2 = st.columns(2)
+            s1.metric("Charity Purification (1.5%)", f"PKR {shariah['purification_charity']:,.0f}")
+            s2.metric(
+                "Annual Zakat (2.5%)",
+                f"PKR {shariah['zakat_payable']:,.0f}",
+                delta="Above Nisab" if shariah["above_nisab"] else "Below Nisab",
+            )
+            st.caption(
+                f"Est. annual equity dividends: **PKR {shariah['annual_dividends']:,.0f}** • "
+                f"Zakatable asset base: **PKR {shariah['zakatable_assets']:,.0f}** "
+                "(100% of Money Market & Sukuk + 40% current-asset proxy on KMI-30 ETFs)."
+            )
 
-    with st.expander("View Complete Year-by-Year Financial Schedule"):
-        st.dataframe(proj_df, use_container_width=True, hide_index=True)
-        st.caption(f"Total cumulative advisory fees over {horizon_years} years: PKR {total_fees_paid:,.0f} (0% sales load).")
+    with st.expander("View Year-by-Year Projection Schedule"):
+        st.dataframe(
+            proj_df,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Total Contributed": st.column_config.NumberColumn(format="PKR %,d"),
+                "BachatWise Net Value": st.column_config.NumberColumn(format="PKR %,d"),
+                "Idle Cash (0% Return)": st.column_config.NumberColumn(format="PKR %,d"),
+                "Inflation-Adjusted Value": st.column_config.NumberColumn(format="PKR %,d"),
+                "Cumulative Fees": st.column_config.NumberColumn(format="PKR %,d"),
+            },
+        )
 
 # ===========================================================================
-# TAB 3: ±5% Drift Rebalancing Simulator & Clear Synthetic User Cohort
+# TAB 3: One-Click Rebalancing & Dynamic Sample Cohort
 # ===========================================================================
 with tab3:
-    st.markdown("### Automated ±5% Drift-Rebalancing Engine")
-    st.markdown(
-        "Move the market shock sliders below to test how BachatWise monitors portfolio drift against your "
-        f"**{profile_name}** target weights and automatically generates Buy/Sell orders whenever any asset drifts beyond **±5.0%**."
-    )
+    st.markdown("#### Automated ±5% Drift-Rebalancing Engine")
+    with st.container(border=True):
+        sc_col, bal_col = st.columns([1.45, 1.0])
+        with sc_col:
+            scenario = st.segmented_control(
+                "Pick a market shock scenario:",
+                options=list(SCENARIO_PRESETS.keys()) + ["Custom Sliders"],
+                default="KMI-30 Rally (+30%)",
+            )
+            if not scenario:
+                scenario = "KMI-30 Rally (+30%)"
+        with bal_col:
+            demo_balance = st.number_input("Portfolio Balance to Test (PKR)", 5000, 10_000_000, 200000, 10000)
 
-    demo_balance = st.number_input("Portfolio Value to Stress-Test (PKR)", min_value=5000, max_value=10000000, value=200000, step=10000)
-    sh1, sh2, sh3 = st.columns(3)
-    with sh1:
-        mm_shock = st.slider("Islamic Money Market Move (%)", min_value=-5, max_value=20, value=6)
-    with sh2:
-        sukuk_shock = st.slider("Govt. Ijarah Sukuk Move (%)", min_value=-10, max_value=25, value=8)
-    with sh3:
-        eq_shock = st.slider("KMI-30 Shariah Equity Move (%)", min_value=-35, max_value=50, value=30)
+        if scenario == "Custom Sliders":
+            sh1, sh2, sh3 = st.columns(3)
+            mm_shock = sh1.slider("Money Market Move (%)", -5, 20, 6)
+            sukuk_shock = sh2.slider("Ijarah Sukuk Move (%)", -10, 25, 8)
+            eq_shock = sh3.slider("KMI-30 Equity Move (%)", -35, 50, 30)
+        else:
+            mm_shock, sukuk_shock, eq_shock = SCENARIO_PRESETS[scenario]
 
     drift_df, triggered, updated_val, max_drift_pts = simulate_drift_rebalancing(
         demo_balance, weights, mm_shock, sukuk_shock, eq_shock
@@ -930,73 +1103,77 @@ with tab3:
 
     if triggered:
         st.warning(
-            f"⚡ **Auto-Rebalance Triggered (Max Drift: {max_drift_pts:.1f}% pts > 5.0% threshold):** "
-            f"Portfolio grew/moved to **PKR {updated_val:,.0f}**. BachatWise executes the automated Buy/Sell orders below to lock in gains and restore target weights."
+            f"**Auto-Rebalance Triggered** (Max Drift: **{max_drift_pts:.1f}% pts**, exceeds ±5.0% limit). "
+            f"Updated value: **PKR {updated_val:,.0f}** — execute the automated Buy/Sell orders below."
         )
     else:
         st.success(
-            f"✓ **Within ±5.0% Tolerance Band (Max Drift: {max_drift_pts:.1f}% pts):** "
-            f"No unnecessary trading needed. Updated portfolio value is **PKR {updated_val:,.0f}**."
+            f"**No Rebalance Needed** (Max Drift: **{max_drift_pts:.1f}% pts**, inside ±5.0% tolerance band). "
+            f"Updated value: **PKR {updated_val:,.0f}**."
         )
 
-    col_rebal_chart, col_rebal_tbl = st.columns([1.0, 1.25])
-    with col_rebal_chart:
-        fig_drift = go.Figure()
-        fig_drift.add_trace(
-            go.Bar(
-                name="Target Weight (%)",
-                x=drift_df["Asset Class"],
-                y=drift_df["Target Weight (%)"],
-                marker_color="#94A3B8",
-            )
-        )
-        fig_drift.add_trace(
-            go.Bar(
-                name="Drifted Weight (%)",
-                x=drift_df["Asset Class"],
-                y=drift_df["Drifted Weight (%)"],
-                marker_color=NAVY_MID if not triggered else GOLD,
-            )
-        )
-        fig_drift.update_layout(
-            barmode="group",
-            title=dict(text="<b>Target vs. Post-Shock Weights</b>", font=dict(size=14, color=NAVY)),
-            yaxis_title="Allocation (%)",
-            height=300,
-            margin=dict(l=15, r=15, t=45, b=20),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        )
-        st.plotly_chart(fig_drift, use_container_width=True, config={"displayModeBar": False})
+    rc_left, rc_right = st.columns(2)
 
-    with col_rebal_tbl:
+    with rc_left:
+        with st.container(border=True):
+            fig_weights = go.Figure()
+            fig_weights.add_trace(
+                go.Bar(name="Target (%)", x=drift_df["Asset Class"], y=drift_df["Target Weight (%)"], marker_color=SLATE)
+            )
+            fig_weights.add_trace(
+                go.Bar(
+                    name="Post-Shock (%)",
+                    x=drift_df["Asset Class"],
+                    y=drift_df["Drifted Weight (%)"],
+                    marker_color=AMBER if triggered else TEAL,
+                )
+            )
+            apply_clean_layout(fig_weights, height=295, title="Target vs. Drifted Portfolio Weights")
+            fig_weights.update_layout(barmode="group", legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+            fig_weights.update_yaxes(title="Weight (%)", gridcolor=GRID_COLOR)
+            st.plotly_chart(fig_weights, theme=None, width="stretch", config={"displayModeBar": False})
+
+    with rc_right:
+        with st.container(border=True):
+            bar_colors = [AMBER if abs(d) > 5.0 else TEAL for d in drift_df["Drift (% pts)"]]
+            fig_drift = go.Figure(
+                go.Bar(
+                    x=drift_df["Asset Class"],
+                    y=drift_df["Drift (% pts)"],
+                    marker_color=bar_colors,
+                    text=[f"{d:+.1f} pts" for d in drift_df["Drift (% pts)"]],
+                    textposition="outside",
+                )
+            )
+            fig_drift.add_hline(y=5.0, line_dash="dash", line_color=CRIMSON, annotation_text="+5% limit", annotation_position="top right")
+            fig_drift.add_hline(y=-5.0, line_dash="dash", line_color=CRIMSON, annotation_text="-5% limit", annotation_position="bottom right")
+            lim = max(9.0, max(abs(d) for d in drift_df["Drift (% pts)"]) + 3.0)
+            apply_clean_layout(fig_drift, height=295, title="Drift Deviation vs. ±5% Threshold")
+            fig_drift.update_yaxes(title="Drift (% points)", range=[-lim, lim], gridcolor=GRID_COLOR, zeroline=True, zerolinecolor=TEXT_MUTED)
+            st.plotly_chart(fig_drift, theme=None, width="stretch", config={"displayModeBar": False})
+
+    with st.container(border=True):
         st.markdown("**Automated Rebalancing Trade Sheet**")
-        st.dataframe(drift_df, use_container_width=True, hide_index=True)
+        st.dataframe(
+            drift_df[["Asset Class", "Target Weight (%)", "Drifted Weight (%)", "Drift (% pts)", "Current Value (PKR)", "Trade Amount (PKR)", "Action"]],
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Target Weight (%)": st.column_config.NumberColumn(format="%.1f%%"),
+                "Drifted Weight (%)": st.column_config.NumberColumn(format="%.1f%%"),
+                "Drift (% pts)": st.column_config.NumberColumn(format="%+.1f pts"),
+                "Current Value (PKR)": st.column_config.NumberColumn(format="PKR %,d"),
+                "Trade Amount (PKR)": st.column_config.NumberColumn(format="PKR %+,d"),
+            },
+        )
 
     st.divider()
-    st.markdown("### 👥 Simulated Pakistani Retail Investor Cohort (Sample Dataset)")
-    st.info(
-        "**What this sample dataset shows:** To demonstrate how BachatWise serves Pakistan's diverse retail base, "
-        "below is a synthetic cohort of **12 realistic investors** across 6 cities (Lahore, Karachi, Islamabad, Faisalabad, Peshawar, Multan) "
-        "spanning Salaried workers, Freelancers, and University Students. Use the filters to explore AUM, risk profiles, and Plus adoption."
-    )
+    st.markdown("#### Simulated Pakistani Investor Cohort (12 Users — Formula Verified)")
 
     df_users = get_synthetic_investor_cohort()
-
-    f1, f2 = st.columns([1.2, 1.0])
-    with f1:
-        seg_filter = st.multiselect(
-            "Filter by Customer Segment",
-            options=sorted(df_users["Segment"].unique().tolist()),
-            default=sorted(df_users["Segment"].unique().tolist()),
-        )
-    with f2:
-        city_filter = st.multiselect(
-            "Filter by City",
-            options=sorted(df_users["City"].unique().tolist()),
-            default=sorted(df_users["City"].unique().tolist()),
-        )
+    f1, f2 = st.columns(2)
+    seg_filter = f1.multiselect("Filter by Segment", sorted(df_users["Segment"].unique()), default=sorted(df_users["Segment"].unique()))
+    city_filter = f2.multiselect("Filter by City", sorted(df_users["City"].unique()), default=sorted(df_users["City"].unique()))
 
     filtered_users = df_users[
         df_users["Segment"].isin(seg_filter if seg_filter else df_users["Segment"].unique())
@@ -1004,199 +1181,189 @@ with tab3:
     ]
 
     u1, u2, u3, u4 = st.columns(4)
-    u1.metric("Active Sample Users", f"{len(filtered_users)}")
-    u2.metric("Combined Cohort AUM", f"PKR {filtered_users['Current Balance (PKR)'].sum():,.0f}")
-    u3.metric("Avg. Risk Score", f"{filtered_users['Risk Score'].mean():.1f} / 100" if len(filtered_users) else "N/A")
-    plus_rate = (filtered_users["Plus Member"].eq("Yes").mean() * 100) if len(filtered_users) else 0.0
-    u4.metric("Plus Subscription Rate", f"{plus_rate:.0f}%")
+    u1.metric("Users Shown", f"{len(filtered_users)}", border=True)
+    u2.metric("Combined AUM", f"PKR {filtered_users['Current Balance (PKR)'].sum():,.0f}", border=True)
+    u3.metric("Average Risk Score", f"{filtered_users['Risk Score'].mean():.1f} / 100" if len(filtered_users) else "—", border=True)
+    plus_rate = filtered_users["Plus Member"].eq("Yes").mean() * 100 if len(filtered_users) else 0.0
+    u4.metric("Plus Adoption", f"{plus_rate:.0f}%", border=True)
 
     if len(filtered_users) > 0:
-        cc1, cc2 = st.columns(2)
-        with cc1:
-            seg_aum = filtered_users.groupby("Segment", as_index=False)["Current Balance (PKR)"].sum()
-            fig_seg = px.bar(
-                seg_aum,
-                x="Segment",
-                y="Current Balance (PKR)",
-                color="Segment",
-                color_discrete_sequence=[NAVY_MID, STEEL, EMERALD],
-                title="<b>Total AUM by Investor Segment</b>",
-            )
-            fig_seg.update_layout(
-                height=280,
-                showlegend=False,
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                yaxis=dict(tickformat=",", gridcolor="#E2E8F0"),
-                margin=dict(l=15, r=15, t=45, b=15),
-            )
-            st.plotly_chart(fig_seg, use_container_width=True, config={"displayModeBar": False})
+        cu1, cu2 = st.columns(2)
+        with cu1:
+            with st.container(border=True):
+                seg_aum = filtered_users.groupby("Segment", as_index=False)["Current Balance (PKR)"].sum()
+                fig_seg = px.bar(
+                    seg_aum,
+                    x="Segment",
+                    y="Current Balance (PKR)",
+                    color="Segment",
+                    color_discrete_sequence=[NAVY_MID, BLUE, TEAL],
+                )
+                apply_clean_layout(fig_seg, height=270, title="Total AUM by Customer Segment")
+                fig_seg.update_layout(showlegend=False)
+                fig_seg.update_yaxes(tickformat=",", gridcolor=GRID_COLOR, title="AUM (PKR)")
+                fig_seg.update_xaxes(title="")
+                st.plotly_chart(fig_seg, theme=None, width="stretch", config={"displayModeBar": False})
 
-        with cc2:
-            prof_cnt = filtered_users["Assigned Portfolio"].value_counts().reset_index()
-            prof_cnt.columns = ["Portfolio", "Users"]
-            fig_prof = px.pie(
-                prof_cnt,
-                names="Portfolio",
-                values="Users",
-                hole=0.5,
-                color_discrete_sequence=[NAVY_MID, STEEL, EMERALD, "#64748B", GOLD],
-                title="<b>Portfolio Tier Distribution</b>",
-            )
-            fig_prof.update_layout(
-                height=280,
-                paper_bgcolor="rgba(0,0,0,0)",
-                margin=dict(l=15, r=15, t=45, b=15),
-            )
-            st.plotly_chart(fig_prof, use_container_width=True, config={"displayModeBar": False})
+        with cu2:
+            with st.container(border=True):
+                tier_cnt = filtered_users["Portfolio Tier"].value_counts().reset_index()
+                tier_cnt.columns = ["Portfolio Tier", "Users"]
+                fig_tier = px.pie(
+                    tier_cnt,
+                    names="Portfolio Tier",
+                    values="Users",
+                    hole=0.55,
+                    color_discrete_sequence=[NAVY_MID, BLUE, TEAL, AMBER, SLATE],
+                )
+                apply_clean_layout(fig_tier, height=270, title="Investor Distribution by Portfolio Tier")
+                fig_tier.update_layout(legend=dict(orientation="h", yanchor="bottom", y=-0.22, xanchor="center", x=0.5))
+                st.plotly_chart(fig_tier, theme=None, width="stretch", config={"displayModeBar": False})
 
-    st.dataframe(filtered_users, use_container_width=True, hide_index=True)
-
+    st.dataframe(
+        filtered_users,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Risk Score": st.column_config.ProgressColumn("Risk Score", min_value=0, max_value=100, format="%d / 100"),
+            "Initial (PKR)": st.column_config.NumberColumn(format="PKR %,d"),
+            "Monthly (PKR)": st.column_config.NumberColumn(format="PKR %,d"),
+            "Current Balance (PKR)": st.column_config.NumberColumn(format="PKR %,d"),
+        },
+    )
     st.download_button(
-        label="⬇️ Download Sample Cohort Dataset (CSV)",
+        "Download sample_investors.csv",
         data=df_users.to_csv(index=False).encode("utf-8"),
         file_name="sample_investors.csv",
         mime="text/csv",
     )
 
 # ===========================================================================
-# TAB 4: Platform Revenue Model, Unit Economics & Break-Even Simulator
+# TAB 4: Clean Business Model & Break-Even Simulator
 # ===========================================================================
 with tab4:
-    st.markdown("### BachatWise Business Model, Unit Economics & Break-Even Simulator")
-    st.markdown(
-        "Default parameters match the **Assignment 3 Year-1 worked example** (10,000 active investors, PKR 75,000 avg. AUM, "
-        "0.75% advisory fee, 20% BachatWise Plus at PKR 3,000/yr, and 0.25% partner AMC trail on 60% of AUM). "
-        "Adjust sliders to stress-test profitability and scale."
+    st.caption(
+        "Default inputs match the Assignment 3 Year-1 worked example (10,000 investors, PKR 75,000 avg. AUM, "
+        "0.75% advisory fee, 20% Plus adoption at PKR 3,000/yr, 0.25% AMC trail on 60% of AUM)."
     )
 
-    rc1, rc2, rc3 = st.columns(3)
-    with rc1:
-        active_users = st.slider("Active Investors", min_value=1000, max_value=50000, value=10000, step=1000)
-        avg_aum = st.slider("Avg. Portfolio Balance / User (PKR)", min_value=10000, max_value=300000, value=75000, step=5000)
-        advisory_fee_pct = st.slider("Annual Advisory Fee (% of AUM)", min_value=0.25, max_value=1.50, value=0.75, step=0.05)
-    with rc2:
-        plus_adoption_pct = st.slider("BachatWise Plus Adoption (%)", min_value=0, max_value=50, value=20, step=1)
-        plus_annual_price = st.number_input("Plus Subscription Price (PKR/Year)", min_value=1200, max_value=12000, value=3000, step=300)
-        partner_amc_share_pct = st.slider("AUM in Partner AMC Funds (%)", min_value=0, max_value=100, value=60, step=5)
-    with rc3:
-        amc_trail_pct = st.slider("Partner AMC Trail Rate (%)", min_value=0.0, max_value=0.50, value=0.25, step=0.05)
-        cac_per_user = st.number_input("Customer Acquisition Cost (PKR/User)", min_value=50, max_value=1000, value=200, step=50)
-        api_cost_per_user = st.number_input("Cloud, NADRA e-KYC & Raast APIs (PKR/User)", min_value=50, max_value=600, value=240, step=20)
+    with st.container(border=True):
+        top1, top2, top3 = st.columns(3)
+        active_users = top1.slider("Active Investors", 1000, 50000, 10000, 1000)
+        avg_aum = top2.slider("Avg. Balance per User (PKR)", 10000, 300000, 75000, 5000)
+        plus_adoption_pct = top3.slider("BachatWise Plus Adoption (%)", 0, 50, 20, 1)
+
+        with st.expander("More Pricing & Cost Assumptions"):
+            ex1, ex2, ex3 = st.columns(3)
+            advisory_fee_pct = ex1.slider("Annual Advisory Fee (%)", 0.25, 1.50, 0.75, 0.05)
+            plus_annual_price = ex1.number_input("Plus Price (PKR/Year)", 1200, 12000, 3000, 300)
+            partner_amc_share_pct = ex2.slider("AUM in Partner AMCs (%)", 0, 100, 60, 5)
+            amc_trail_pct = ex2.slider("Partner AMC Trail (%)", 0.0, 0.50, 0.25, 0.05)
+            cac_per_user = ex3.number_input("Acquisition Cost / User (PKR)", 50, 1000, 200, 50)
+            api_cost_per_user = ex3.number_input("Cloud, e-KYC & Raast API / User (PKR)", 50, 600, 240, 20)
 
     fixed_tech_cost = 4_800_000.0
     compliance_audit_cost = 1_800_000.0
 
     econ = compute_platform_economics(
-        active_users=active_users,
-        avg_aum_per_user=avg_aum,
-        advisory_fee_pct=advisory_fee_pct,
-        plus_adoption_pct=plus_adoption_pct,
-        plus_annual_price=plus_annual_price,
-        partner_amc_share_pct=partner_amc_share_pct,
-        amc_trail_pct=amc_trail_pct,
-        fixed_tech_cost=fixed_tech_cost,
-        api_cost_per_user=api_cost_per_user,
-        cac_per_user=cac_per_user,
-        compliance_audit_cost=compliance_audit_cost,
+        active_users, avg_aum, advisory_fee_pct, plus_adoption_pct, plus_annual_price,
+        partner_amc_share_pct, amc_trail_pct, fixed_tech_cost, api_cost_per_user,
+        cac_per_user, compliance_audit_cost,
     )
 
-    st.divider()
     e1, e2, e3, e4, e5 = st.columns(5)
-    e1.metric("Total Platform AUM", f"PKR {econ['total_aum']/1e6:,.1f}M")
-    e2.metric("Annual Revenue", f"PKR {econ['total_revenue']/1e6:,.2f}M", delta=f"PKR {econ['rev_per_user']:,.0f}/user")
-    e3.metric("Operating Costs", f"PKR {econ['total_costs']/1e6:,.2f}M", delta=f"PKR {econ['cost_per_user']:,.0f}/user", delta_color="inverse")
-    e4.metric("Net EBITDA", f"PKR {econ['ebitda']/1e6:,.2f}M", delta=f"{econ['margin_pct']:.1f}% margin")
-    be_label = f"{econ['breakeven_users']:,} users" if econ["breakeven_users"] else "N/A"
-    e5.metric("Break-Even Scale", be_label)
+    e1.metric("Total Platform AUM", f"PKR {econ['total_aum']/1e6:,.1f}M", border=True)
+    e2.metric("Annual Revenue", f"PKR {econ['total_revenue']/1e6:,.2f}M", delta=f"PKR {econ['rev_per_user']:,.0f}/user", border=True)
+    e3.metric("Operating Costs", f"PKR {econ['total_costs']/1e6:,.2f}M", delta=f"PKR {econ['cost_per_user']:,.0f}/user", delta_color="inverse", border=True)
+    e4.metric("Net EBITDA", f"PKR {econ['ebitda']/1e6:,.2f}M", delta=f"{econ['margin_pct']:.1f}% margin", border=True)
+    e5.metric("Break-Even Scale", f"{econ['breakeven_users']:,} users" if econ["breakeven_users"] else "Unreachable", border=True)
 
-    col_pnl_chart, col_be_chart = st.columns(2)
+    b1, b2 = st.columns(2)
 
-    with col_pnl_chart:
-        categories = ["Advisory Fee", "Plus Sub.", "AMC Trail", "Total Revenue", "Total Costs", "Net EBITDA"]
-        values_m = [
-            econ["advisory_rev"] / 1e6,
-            econ["plus_rev"] / 1e6,
-            econ["trail_rev"] / 1e6,
-            econ["total_revenue"] / 1e6,
-            econ["total_costs"] / 1e6,
-            econ["ebitda"] / 1e6,
-        ]
-        bar_colors = [STEEL, STEEL, STEEL, NAVY_MID, "#94A3B8", EMERALD_DARK if econ["ebitda"] >= 0 else CRIMSON]
-        fig_pnl = go.Figure(
-            data=[
+    with b1:
+        with st.container(border=True):
+            cats = ["Advisory Fee", "Plus Sub.", "AMC Trail", "Total Rev", "Total Costs", "Net EBITDA"]
+            vals_m = [
+                econ["advisory_rev"] / 1e6,
+                econ["plus_rev"] / 1e6,
+                econ["trail_rev"] / 1e6,
+                econ["total_revenue"] / 1e6,
+                econ["total_costs"] / 1e6,
+                econ["ebitda"] / 1e6,
+            ]
+            colors = [BLUE, BLUE, BLUE, NAVY_MID, SLATE, TEAL if econ["ebitda"] >= 0 else CRIMSON]
+            fig_pnl = go.Figure(
                 go.Bar(
-                    x=categories,
-                    y=values_m,
-                    marker_color=bar_colors,
-                    text=[f"{v:.2f}M" for v in values_m],
+                    x=cats,
+                    y=vals_m,
+                    marker_color=colors,
+                    text=[f"{v:.2f}M" for v in vals_m],
                     textposition="outside",
                 )
-            ]
-        )
-        fig_pnl.update_layout(
-            title=dict(text="<b>Revenue Streams vs. Costs & EBITDA (PKR M)</b>", font=dict(size=14, color=NAVY)),
-            yaxis_title="PKR (Millions)",
-            height=360,
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            yaxis=dict(gridcolor="#E2E8F0"),
-            margin=dict(l=15, r=15, t=45, b=20),
-        )
-        st.plotly_chart(fig_pnl, use_container_width=True, config={"displayModeBar": False})
+            )
+            apply_clean_layout(fig_pnl, height=345, title="Revenue Streams vs. Costs & EBITDA (PKR M)")
+            fig_pnl.update_yaxes(title="PKR (Millions)", gridcolor=GRID_COLOR, zeroline=True, zerolinecolor=TEXT_MUTED)
+            st.plotly_chart(fig_pnl, theme=None, width="stretch", config={"displayModeBar": False})
 
-    with col_be_chart:
-        scale_users = np.linspace(1000, max(25000, active_users), 25)
-        scale_rev = (scale_users * econ["rev_per_user"]) / 1e6
-        scale_cost = (fixed_tech_cost + compliance_audit_cost + scale_users * (api_cost_per_user + cac_per_user)) / 1e6
+    with b2:
+        with st.container(border=True):
+            be_u = econ["breakeven_users"]
+            max_users = max(20000, int(active_users * 1.4), int(be_u * 1.35) if (be_u and be_u <= 100000) else 25000)
+            scale_users = np.linspace(1000, max_users, 30)
+            scale_rev = (scale_users * econ["rev_per_user"]) / 1e6
+            scale_cost = (fixed_tech_cost + compliance_audit_cost + scale_users * (api_cost_per_user + cac_per_user)) / 1e6
 
-        fig_be = go.Figure()
-        fig_be.add_trace(go.Scatter(x=scale_users, y=scale_rev, mode="lines", name="Total Revenue", line=dict(color=EMERALD_DARK, width=3)))
-        fig_be.add_trace(go.Scatter(x=scale_users, y=scale_cost, mode="lines", name="Total Costs", line=dict(color=CRIMSON, width=2.5, dash="dash")))
-        if econ["breakeven_users"] and econ["breakeven_users"] <= scale_users[-1]:
-            be_y = (econ["breakeven_users"] * econ["rev_per_user"]) / 1e6
+            fig_be = go.Figure()
+            fig_be.add_trace(go.Scatter(x=scale_users, y=scale_rev, mode="lines", name="Revenue", line=dict(color=TEAL, width=3)))
+            fig_be.add_trace(go.Scatter(x=scale_users, y=scale_cost, mode="lines", name="Total Costs", line=dict(color=CRIMSON, width=2.4, dash="dash")))
             fig_be.add_trace(
                 go.Scatter(
-                    x=[econ["breakeven_users"]],
-                    y=[be_y],
-                    mode="markers+text",
-                    name="Break-Even Point",
-                    marker=dict(size=11, color=GOLD),
-                    text=[f"Break-Even: {econ['breakeven_users']:,}"],
-                    textposition="top left",
+                    x=[active_users],
+                    y=[econ["total_revenue"] / 1e6],
+                    mode="markers",
+                    name="Current Scale",
+                    marker=dict(size=11, color=NAVY_MID, line=dict(color="#FFFFFF", width=2)),
+                    hovertemplate=f"<b>Current: {active_users:,} users</b><br>Revenue: PKR %{{y:.2f}}M<extra></extra>",
                 )
             )
-        fig_be.update_layout(
-            title=dict(text="<b>Operating Leverage & Break-Even Analysis</b>", font=dict(size=14, color=NAVY)),
-            xaxis_title="Active Investors",
-            yaxis_title="PKR (Millions)",
-            hovermode="x unified",
-            height=360,
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            yaxis=dict(gridcolor="#E2E8F0"),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-            margin=dict(l=15, r=15, t=45, b=20),
+            if be_u and be_u <= max_users:
+                fig_be.add_trace(
+                    go.Scatter(
+                        x=[be_u],
+                        y=[(be_u * econ["rev_per_user"]) / 1e6],
+                        mode="markers+text",
+                        name="Break-Even",
+                        marker=dict(size=12, color=AMBER, symbol="diamond"),
+                        text=[f"Break-Even: {be_u:,}"],
+                        textposition="top left",
+                        textfont=dict(size=11, color=AMBER),
+                    )
+                )
+            apply_clean_layout(fig_be, height=345, title="Operating Leverage & Break-Even Curve")
+            fig_be.update_layout(hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
+            fig_be.update_xaxes(title="Active Investors", tickformat=",", gridcolor="#F1F5F9")
+            fig_be.update_yaxes(title="PKR (Millions)", gridcolor=GRID_COLOR)
+            st.plotly_chart(fig_be, theme=None, width="stretch", config={"displayModeBar": False})
+
+    with st.expander("View Detailed Annual P&L Statement"):
+        pnl_df = pd.DataFrame([
+            {"Line Item": "Advisory Fee Revenue (AUM)", "Per User / Yr": econ["advisory_rev"] / active_users, "Annual Total": econ["advisory_rev"]},
+            {"Line Item": f"BachatWise Plus ({econ['plus_subscribers']:,} users)", "Per User / Yr": econ["plus_rev"] / active_users, "Annual Total": econ["plus_rev"]},
+            {"Line Item": "Partner AMC Trail Rebate", "Per User / Yr": econ["trail_rev"] / active_users, "Annual Total": econ["trail_rev"]},
+            {"Line Item": "TOTAL ANNUAL REVENUE", "Per User / Yr": econ["rev_per_user"], "Annual Total": econ["total_revenue"]},
+            {"Line Item": "Engineering, Product & Support (Fixed)", "Per User / Yr": -fixed_tech_cost / active_users, "Annual Total": -fixed_tech_cost},
+            {"Line Item": "Cloud, NADRA e-KYC & Raast APIs", "Per User / Yr": -econ["api_kyc_cost"] / active_users, "Annual Total": -econ["api_kyc_cost"]},
+            {"Line Item": "Marketing & Acquisition (CAC)", "Per User / Yr": -econ["marketing_cost"] / active_users, "Annual Total": -econ["marketing_cost"]},
+            {"Line Item": "SECP, CDC & Shariah Audit (Fixed)", "Per User / Yr": -compliance_audit_cost / active_users, "Annual Total": -compliance_audit_cost},
+            {"Line Item": "TOTAL OPERATING COSTS", "Per User / Yr": -econ["cost_per_user"], "Annual Total": -econ["total_costs"]},
+            {"Line Item": "NET OPERATING PROFIT (EBITDA)", "Per User / Yr": econ["profit_per_user"], "Annual Total": econ["ebitda"]},
+        ])
+        st.dataframe(
+            pnl_df,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Per User / Yr": st.column_config.NumberColumn(format="PKR %,.2f"),
+                "Annual Total": st.column_config.NumberColumn(format="PKR %,.0f"),
+            },
         )
-        st.plotly_chart(fig_be, use_container_width=True, config={"displayModeBar": False})
-
-    pnl_df = pd.DataFrame([
-        {"Line Item": "Advisory Fee Revenue (AUM)", "Per User / Yr (PKR)": round(econ["advisory_rev"] / active_users, 2), "Annual Total (PKR)": f"{econ['advisory_rev']:,.0f}"},
-        {"Line Item": f"BachatWise Plus ({econ['plus_subscribers']:,} subscribers)", "Per User / Yr (PKR)": round(econ["plus_rev"] / active_users, 2), "Annual Total (PKR)": f"{econ['plus_rev']:,.0f}"},
-        {"Line Item": "Partner AMC Trail Rebate", "Per User / Yr (PKR)": round(econ["trail_rev"] / active_users, 2), "Annual Total (PKR)": f"{econ['trail_rev']:,.0f}"},
-        {"Line Item": "TOTAL ANNUAL REVENUE", "Per User / Yr (PKR)": round(econ["rev_per_user"], 2), "Annual Total (PKR)": f"{econ['total_revenue']:,.0f}"},
-        {"Line Item": "Engineering, Product & Support (Fixed)", "Per User / Yr (PKR)": -round(fixed_tech_cost / active_users, 2), "Annual Total (PKR)": f"-{fixed_tech_cost:,.0f}"},
-        {"Line Item": "Cloud, NADRA e-KYC & Raast APIs", "Per User / Yr (PKR)": -round(econ["api_kyc_cost"] / active_users, 2), "Annual Total (PKR)": f"-{econ['api_kyc_cost']:,.0f}"},
-        {"Line Item": "Marketing & Acquisition (CAC)", "Per User / Yr (PKR)": -round(econ["marketing_cost"] / active_users, 2), "Annual Total (PKR)": f"-{econ['marketing_cost']:,.0f}"},
-        {"Line Item": "SECP, CDC & Shariah Audit (Fixed)", "Per User / Yr (PKR)": -round(compliance_audit_cost / active_users, 2), "Annual Total (PKR)": f"-{compliance_audit_cost:,.0f}"},
-        {"Line Item": "TOTAL OPERATING COSTS", "Per User / Yr (PKR)": -round(econ["cost_per_user"], 2), "Annual Total (PKR)": f"-{econ['total_costs']:,.0f}"},
-        {"Line Item": "NET OPERATING PROFIT (EBITDA)", "Per User / Yr (PKR)": round(econ["profit_per_user"], 2), "Annual Total (PKR)": f"{econ['ebitda']:,.0f}"},
-    ])
-    st.markdown("#### Detailed Annual Unit Economics & P&L Statement")
-    st.dataframe(pnl_df, use_container_width=True, hide_index=True)
-
-st.divider()
-st.caption(
-    "BachatWise Educational Prototype  |  Financial Innovation and Technology (Assignment 4)  |  "
-    "Built with Streamlit & Plotly • Simulated data for academic evaluation only."
-)
