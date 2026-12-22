@@ -8,6 +8,7 @@ explainable risk visualizations, one-click rebalancing scenarios,
 a formula-consistent 12-user cohort, and interactive business economics.
 """
 
+import html
 import math
 import numpy as np
 import pandas as pd
@@ -87,12 +88,27 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+st.markdown("""<style>
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&display=swap');
+.block-container h3, .block-container h4, .bw-banner-title {font-family:'Marcellus',Georgia,serif !important;}
+.bw-banner {background:repeating-linear-gradient(45deg,transparent 0 22px,rgba(201,162,75,.08) 22px 23px),repeating-linear-gradient(-45deg,transparent 0 22px,rgba(201,162,75,.08) 22px 23px),linear-gradient(115deg,#06241C,#0B3B2E 60%,#14513F);border:1px solid #C9A24B;border-bottom:5px solid #C9A24B;border-radius:18px;padding:2rem 2.2rem;box-shadow:0 16px 36px rgba(6,36,28,.25);}
+.bw-banner-title {font-size:2.1rem;color:#F3E3B3;}
+.bw-banner-sub {color:#EAF1EC;}
+.bw-pill {background:#06241C;border-color:#C9A24B;color:#F3E3B3;}
+.bw-caption-card {background:#FFFFFF;border-color:#E4D7AE;border-left:5px solid #C9A24B;}
+[data-testid="stMetric"] {background:#FFFFFF;border-top:3px solid #C9A24B !important;box-shadow:0 6px 18px rgba(11,59,46,.08);}
+[data-testid="stMetricValue"] {color:#0B3B2E;font-size:1.45rem;}
+[role="tab"] {padding:.5rem 1.2rem;font-weight:600;}
+[role="tab"][aria-selected="true"] {background:#0B3B2E;border-radius:10px 10px 0 0;}
+[role="tab"][aria-selected="true"] p {color:#F3E3B3;}
+</style>""", unsafe_allow_html=True)
+
 # Color Palette
-NAVY = "#0F2544"
-NAVY_MID = "#1B365D"
-TEAL = "#0F766E"
+NAVY = "#06241C"
+NAVY_MID = "#0B3B2E"
+TEAL = "#1F7A5C"
 TEAL_LIGHT = "#14B8A6"
-BLUE = "#3B82F6"
+BLUE = "#C9A24B"
 SLATE = "#94A3B8"
 TEXT_DARK = "#0F172A"
 TEXT_MUTED = "#475569"
@@ -189,7 +205,7 @@ KNOWLEDGE_OPTIONS = [
 # Every preset label matches the exact tier returned by compute_risk_score_breakdown()
 DEMO_PRESETS = {
     "Custom (Edit Manually)": None,
-    "Usman — Cautious (Mod. Conservative)": {
+    "Usman — Cautious (Conservative)": {
         "investor_name": "Usman Qureshi",
         "age": 45,
         "income_type": "Salaried (Fixed Monthly Income)",
@@ -258,7 +274,7 @@ DEMO_PRESETS = {
 
 SCENARIO_PRESETS = {
     "Calm Market": (4, 5, 6),
-    "KMI-30 Rally (+30%)": (6, 8, 30),
+    "KMI-30 Rally (+30%)": (1, 2, 30),
     "Market Drop (-25%)": (5, 3, -25),
 }
 
@@ -278,8 +294,7 @@ DEFAULT_STATE = {
 }
 
 for _k, _v in DEFAULT_STATE.items():
-    if _k not in st.session_state:
-        st.session_state[_k] = _v
+    st.session_state[_k] = st.session_state.get(_k, _v)
 
 
 def apply_demo_preset() -> None:
@@ -338,7 +353,9 @@ def compute_risk_score_breakdown(
     return total, pd.DataFrame(factors)
 
 
-def select_portfolio(risk_score: int) -> tuple:
+def select_portfolio(risk_score: int, horizon_years: int = 99) -> tuple:
+    if horizon_years < 2:
+        return "Conservative", MODEL_PORTFOLIOS["Conservative"]
     for name, cfg in MODEL_PORTFOLIOS.items():
         low, high = cfg["score_range"]
         if low <= risk_score <= high:
@@ -371,7 +388,7 @@ def simulate_wealth_projection(
     advisory_fee: float,
     inflation_rate: float,
 ) -> pd.DataFrame:
-    monthly_gross = gross_annual_return / 12.0
+    monthly_gross = (1.0 + gross_annual_return) ** (1 / 12) - 1
     monthly_fee_rate = advisory_fee / 12.0
 
     balance = float(initial_deposit)
@@ -419,14 +436,14 @@ def calculate_shariah_obligations(portfolio_value: float, weights: dict, nisab_p
         + portfolio_value * weights["Govt. Ijarah Sukuk"]
         + equity_value * 0.40
     )
-    zakat_payable = zakatable_assets * ZAKAT_RATE if portfolio_value >= nisab_pkr else 0.0
+    zakat_payable = zakatable_assets * ZAKAT_RATE if zakatable_assets >= nisab_pkr else 0.0
     return {
         "equity_value": equity_value,
         "annual_dividends": annual_dividends,
         "purification_charity": purification_charity,
         "zakatable_assets": zakatable_assets,
         "zakat_payable": zakat_payable,
-        "above_nisab": portfolio_value >= nisab_pkr,
+        "above_nisab": zakatable_assets >= nisab_pkr,
     }
 
 
@@ -468,7 +485,12 @@ def simulate_drift_rebalancing(
             "Action": "Buy" if trade_pkr > 100 else ("Sell" if trade_pkr < -100 else "Hold"),
         })
 
-    return pd.DataFrame(records), (max_abs_drift > DRIFT_THRESHOLD), new_total, max_abs_drift * 100
+    df = pd.DataFrame(records)
+    triggered = max_abs_drift > DRIFT_THRESHOLD
+    if not triggered:
+        df["Trade Amount (PKR)"] = 0
+        df["Action"] = "Hold"
+    return df, triggered, new_total, max_abs_drift * 100
 
 
 def compute_platform_economics(
@@ -546,7 +568,7 @@ def get_synthetic_investor_cohort() -> pd.DataFrame:
     rows = []
     for uid, name, city, age_u, seg, inc_key, goal, horizon, drawdown, know, init_pkr, mo_pkr, bal_pkr, plus in raw_users:
         score, _ = compute_risk_score_breakdown(age_u, horizon, inc_key, drawdown, know)
-        tier, _ = select_portfolio(score)
+        tier, _ = select_portfolio(score, horizon)
         rows.append({
             "ID": uid,
             "Name": name,
@@ -645,7 +667,7 @@ risk_score, factor_df = compute_risk_score_breakdown(
     st.session_state["drawdown_reaction"],
     st.session_state["knowledge_level"],
 )
-profile_name, portfolio_cfg = select_portfolio(risk_score)
+profile_name, portfolio_cfg = select_portfolio(risk_score, horizon_years)
 weights = portfolio_cfg["weights"]
 gross_return, est_volatility = portfolio_expected_metrics(weights)
 net_return = gross_return - ADVISORY_FEE_RATE
@@ -653,7 +675,7 @@ net_return = gross_return - ADVISORY_FEE_RATE
 # ---------------------------------------------------------------------------
 # Minimal Top Summary Banner (Always Shows Active Profile)
 # ---------------------------------------------------------------------------
-display_name = investor_name.strip() or "Investor"
+display_name = html.escape(investor_name.strip() or "Investor")
 st.markdown(
     f"""
     <div class="bw-banner">
@@ -708,7 +730,7 @@ with tab1:
     risk_score, factor_df = compute_risk_score_breakdown(
         age, horizon_years, income_type, st.session_state["drawdown_reaction"], st.session_state["knowledge_level"]
     )
-    profile_name, portfolio_cfg = select_portfolio(risk_score)
+    profile_name, portfolio_cfg = select_portfolio(risk_score, horizon_years)
     weights = portfolio_cfg["weights"]
     gross_return, est_volatility = portfolio_expected_metrics(weights)
     net_return = gross_return - ADVISORY_FEE_RATE
@@ -744,8 +766,8 @@ with tab1:
                         "steps": [
                             {"range": [0, 20], "color": "#E2E8F0"},
                             {"range": [20, 40], "color": "#CBD5E1"},
-                            {"range": [40, 60], "color": "#93C5FD"},
-                            {"range": [60, 80], "color": "#5EEAD4"},
+                            {"range": [40, 60], "color": "#EBD9A8"},
+                            {"range": [60, 80], "color": "#9CCBB5"},
                             {"range": [80, 100], "color": "#14B8A6"},
                         ],
                         "threshold": {
@@ -936,7 +958,7 @@ with tab1:
                 "Est. Volatility (%)": st.column_config.NumberColumn(format="%.2f%%"),
             },
         )
-        st.caption("Scoring note: With the Assignment 3 point weights, the lowest possible score is 24 (Moderately Conservative tier).")
+        st.caption("Scoring note: With the Assignment 3 point weights, the lowest possible score is 24 (Moderately Conservative tier). A horizon under 2 years is always Conservative.")
 
 # ===========================================================================
 # TAB 2: Wealth Projection & Shariah Compliance
@@ -947,7 +969,7 @@ with tab2:
         with c1:
             inflation_pct = st.slider("Expected Annual Inflation in Pakistan (%)", 4.0, 20.0, 9.0, 0.5)
         with c2:
-            nisab_pkr = st.number_input("Silver Nisab Threshold (PKR)", 50000, 1_000_000, 180000, 10000)
+            nisab_pkr = st.number_input("Silver Nisab Threshold (PKR)", 50000, 1_000_000, 503529, 10000)
 
     proj_df = simulate_wealth_projection(
         initial_deposit=initial_deposit,
@@ -1034,7 +1056,7 @@ with tab2:
                     hovertemplate="<b>%{y}</b>: PKR %{x:,.0f}<extra></extra>",
                 )
             )
-            apply_clean_layout(fig_split, height=255, title=f"Where Your Year-{horizon_years} Wealth Comes From")
+            apply_clean_layout(fig_split, height=255, title=f"Year-{horizon_years} Contributions, Profit and Fees")
             max_x = max(split_df["PKR"]) * 1.28 if len(split_df) else 100
             fig_split.update_xaxes(range=[0, max_x], tickformat=",", gridcolor=GRID_COLOR, title="PKR")
             fig_split.update_yaxes(title="")
@@ -1047,9 +1069,9 @@ with tab2:
             s1, s2 = st.columns(2)
             s1.metric("Charity Purification (1.5%)", f"PKR {shariah['purification_charity']:,.0f}")
             s2.metric(
-                "Annual Zakat (2.5%)",
+                f"Zakat 2.5% ({'Above' if shariah['above_nisab'] else 'Below'} Nisab)",
                 f"PKR {shariah['zakat_payable']:,.0f}",
-                delta="Above Nisab" if shariah["above_nisab"] else "Below Nisab",
+                help="Nisab is compared with zakatable assets.",
             )
             st.caption(
                 f"Est. annual equity dividends: **PKR {shariah['annual_dividends']:,.0f}** • "
