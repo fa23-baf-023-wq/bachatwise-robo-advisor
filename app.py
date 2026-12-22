@@ -90,29 +90,42 @@ st.markdown(
 
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Marcellus&display=swap');
-.block-container h3, .block-container h4, .bw-banner-title {font-family:'Marcellus',Georgia,serif !important;}
-.bw-banner {background:repeating-linear-gradient(45deg,transparent 0 22px,rgba(201,162,75,.08) 22px 23px),repeating-linear-gradient(-45deg,transparent 0 22px,rgba(201,162,75,.08) 22px 23px),linear-gradient(115deg,#06241C,#0B3B2E 60%,#14513F);border:1px solid #C9A24B;border-bottom:5px solid #C9A24B;border-radius:18px;padding:2rem 2.2rem;box-shadow:0 16px 36px rgba(6,36,28,.25);}
-.bw-banner-title {font-size:2.1rem;color:#F3E3B3;}
-.bw-banner-sub {color:#EAF1EC;}
-.bw-pill {background:#06241C;border-color:#C9A24B;color:#F3E3B3;}
-.bw-caption-card {background:#FFFFFF;border-color:#E4D7AE;border-left:5px solid #C9A24B;}
-[data-testid="stMetric"] {background:#FFFFFF;border-top:3px solid #C9A24B !important;box-shadow:0 6px 18px rgba(11,59,46,.08);}
-[data-testid="stMetricValue"] {color:#0B3B2E;font-size:1.45rem;}
-[role="tab"] {padding:.5rem 1.2rem;font-weight:600;}
-[role="tab"][aria-selected="true"] {background:#0B3B2E;border-radius:10px 10px 0 0;}
-[role="tab"][aria-selected="true"] p {color:#F3E3B3;}
+.stApp {background:radial-gradient(1100px 500px at 85% -5%,#12503C 0,transparent 60%),radial-gradient(800px 400px at 0% 20%,#2E2610 0,transparent 55%),#061410;}
+[data-testid="stHeader"] {background:transparent;}
+.block-container h3,.block-container h4,.brand,.big {font-family:'Marcellus',Georgia,serif !important;}
+.hero {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2rem;padding:2.4rem 2.6rem;margin-bottom:1.4rem;border-radius:26px;border:1px solid #E0B85C;background:repeating-linear-gradient(45deg,transparent 0 26px,rgba(224,184,92,.07) 26px 27px),repeating-linear-gradient(-45deg,transparent 0 26px,rgba(224,184,92,.07) 26px 27px),linear-gradient(120deg,#082219,#0F3B2C);box-shadow:0 0 50px rgba(224,184,92,.18),0 24px 50px rgba(0,0,0,.45);}
+.brand {font-size:1.25rem;color:#E0B85C;}
+.who {color:#C7DAD2;margin-top:.3rem;}
+.big {font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.15;background:linear-gradient(100deg,#C99B3F,#FFF0BE,#C99B3F);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;}
+@keyframes shine {to {background-position:-200% center;}}
+@media (prefers-reduced-motion:reduce) {.big {animation:none;}}
+.chips,.key {display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;}
+.chips span {padding:.4rem .9rem;border-radius:99px;border:1px solid rgba(224,184,92,.6);background:rgba(224,184,92,.12);color:#F7E6B5;font-size:.82rem;font-weight:600;}
+.side {display:flex;flex-direction:column;align-items:center;margin:0 auto;}
+.ring {width:190px;height:190px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 40px rgba(47,191,143,.35);}
+.ring div {width:132px;height:132px;border-radius:50%;background:#082219;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#C7DAD2;}
+.ring b {font-size:2rem;color:#F7E6B5;}
+.key {font-size:.8rem;justify-content:center;}
+[data-testid="stMetric"] {background:linear-gradient(160deg,#133A2D,#0A1F18);border:1px solid rgba(224,184,92,.45) !important;border-top:3px solid #E0B85C !important;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.4);}
+[data-testid="stMetricValue"] {color:#F7E6B5;font-size:1.5rem;}
+[role="tablist"] {gap:.5rem;background:#0B201A;padding:.45rem;border-radius:16px;border:1px solid #25503F;}
+[role="tab"] {flex:1;justify-content:center;padding:.6rem 1rem;border-radius:12px;}
+[role="tab"][aria-selected="true"] {background:linear-gradient(120deg,#C99B3F,#F3DB95);}
+[role="tab"][aria-selected="true"] p {color:#0A1F18;font-weight:700;}
+[data-baseweb="tab-highlight"],[data-baseweb="tab-border"] {display:none;}
+.bw-caption-card {background:#0E2A21;border-color:#25503F;border-left:5px solid #E0B85C;color:#E9F2EE;}
 </style>""", unsafe_allow_html=True)
 
 # Color Palette
-NAVY = "#06241C"
-NAVY_MID = "#0B3B2E"
-TEAL = "#1F7A5C"
+NAVY = "#F3DFA2"
+NAVY_MID = "#E0B85C"
+TEAL = "#7FE3C4"
 TEAL_LIGHT = "#14B8A6"
-BLUE = "#C9A24B"
-SLATE = "#94A3B8"
-TEXT_DARK = "#0F172A"
-TEXT_MUTED = "#475569"
-GRID_COLOR = "#E2E8F0"
+BLUE = "#2FBF8F"
+SLATE = "#6E8A80"
+TEXT_DARK = "#E9F2EE"
+TEXT_MUTED = "#9DB5AC"
+GRID_COLOR = "#1E4036"
 AMBER = "#D97706"
 CRIMSON = "#DC2626"
 
@@ -594,7 +607,7 @@ def apply_clean_layout(fig: go.Figure, height: int = 330, title: str = "") -> go
         height=height,
         font=dict(family="sans-serif", color=TEXT_DARK, size=12),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="#FFFFFF",
+        plot_bgcolor="rgba(0,0,0,0)", template="plotly_dark",
         margin=dict(l=16, r=16, t=48 if title else 24, b=24),
     )
     return fig
@@ -676,23 +689,19 @@ net_return = gross_return - ADVISORY_FEE_RATE
 # Minimal Top Summary Banner (Always Shows Active Profile)
 # ---------------------------------------------------------------------------
 display_name = html.escape(investor_name.strip() or "Investor")
+_end = simulate_wealth_projection(initial_deposit, monthly_contribution, horizon_years, gross_return, ADVISORY_FEE_RATE, 0.09).iloc[-1]
+_eq = weights["KMI-30 Shariah Equity ETFs"] * 100
+_sk = weights["Govt. Ijarah Sukuk"] * 100
+_mm = weights["Islamic Money Market Funds"] * 100
+_yrs = "year" if horizon_years == 1 else "years"
 st.markdown(
-    f"""
-    <div class="bw-banner">
-        <div>
-            <div class="bw-banner-title">BachatWise — Islamic Robo-Advisor</div>
-            <div class="bw-banner-sub">
-                Active Profile: <b>{display_name}</b> &nbsp;•&nbsp; Goal: {goal_name} ({horizon_years} yrs) &nbsp;•&nbsp; {profile_name} Tier
-            </div>
-        </div>
-        <div class="bw-pill-group">
-            <span class="bw-pill">Score: {risk_score}/100</span>
-            <span class="bw-pill">Net Return: {net_return*100:.2f}% p.a.</span>
-            <span class="bw-pill">0% Front-End Load</span>
-            <span class="bw-pill">Shariah-Screened</span>
-        </div>
-    </div>
-    """,
+    f'<div class="hero"><div><div class="brand">BachatWise Islamic Robo-Advisor</div>'
+    f'<div class="who">{display_name}, your {goal_name} plan could reach</div>'
+    f'<div class="big">PKR {_end["BachatWise Net Value"]:,.0f}</div>'
+    f'<div class="who">in {horizon_years} {_yrs}, from PKR {_end["Total Contributed"]:,.0f} saved (estimate, not guaranteed)</div>'
+    f'<div class="chips"><span>{profile_name}</span><span>Risk score {risk_score}/100</span><span>{net_return*100:.2f}% expected net a year</span><span>Shariah-screened</span></div></div>'
+    f'<div class="side"><div class="ring" style="background:conic-gradient(#E0B85C 0 {_eq}%,#2FBF8F 0 {_eq+_sk}%,#6E8A80 0)"><div><b>{_eq:.0f}%</b>equity</div></div>'
+    f'<div class="key"><span style="color:#E0B85C">● Equity {_eq:.0f}%</span><span style="color:#2FBF8F">● Sukuk {_sk:.0f}%</span><span style="color:#9DB5AC">● Money market {_mm:.0f}%</span></div></div></div>',
     unsafe_allow_html=True,
 )
 
@@ -760,15 +769,15 @@ with tab1:
                     gauge={
                         "axis": {"range": [0, 100], "tickvals": [0, 20, 40, 60, 80, 100], "tickcolor": TEXT_MUTED},
                         "bar": {"color": NAVY_MID, "thickness": 0.28},
-                        "bgcolor": "#FFFFFF",
+                        "bgcolor": "rgba(0,0,0,0)",
                         "borderwidth": 1,
                         "bordercolor": GRID_COLOR,
                         "steps": [
-                            {"range": [0, 20], "color": "#E2E8F0"},
-                            {"range": [20, 40], "color": "#CBD5E1"},
-                            {"range": [40, 60], "color": "#EBD9A8"},
-                            {"range": [60, 80], "color": "#9CCBB5"},
-                            {"range": [80, 100], "color": "#14B8A6"},
+                            {"range": [0, 20], "color": "#14332A"},
+                            {"range": [20, 40], "color": "#1A4536"},
+                            {"range": [40, 60], "color": "#205743"},
+                            {"range": [60, 80], "color": "#2A7257"},
+                            {"range": [80, 100], "color": "#349070"},
                         ],
                         "threshold": {
                             "line": {"color": AMBER, "width": 3},
@@ -855,7 +864,7 @@ with tab1:
                     x=plot_factors["Max"],
                     orientation="h",
                     name="Max Possible",
-                    marker_color="#F1F5F9",
+                    marker_color="#17362D",
                     hoverinfo="skip",
                 )
             )
@@ -888,7 +897,7 @@ with tab1:
                         hole=0.60,
                         marker=dict(
                             colors=[ASSET_ASSUMPTIONS[a]["color"] for a in assets],
-                            line=dict(color="#FFFFFF", width=2.5),
+                            line=dict(color="#0A1F18", width=2.5),
                         ),
                         textinfo="percent",
                         hovertemplate="<b>%{label}</b><br>Target Weight: %{value:.0f}%<extra></extra>",
@@ -1032,7 +1041,7 @@ with tab2:
             hovermode="x unified",
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         )
-        fig_growth.update_xaxes(title="Year", dtick=1, gridcolor="#F1F5F9")
+        fig_growth.update_xaxes(title="Year", dtick=1, gridcolor="#17362D")
         fig_growth.update_yaxes(title="Portfolio Value (PKR)", tickformat=",", gridcolor=GRID_COLOR)
         st.plotly_chart(fig_growth, theme=None, width="stretch", config={"displayModeBar": False})
 
@@ -1363,7 +1372,7 @@ with tab4:
                 )
             apply_clean_layout(fig_be, height=345, title="Operating Leverage & Break-Even Curve")
             fig_be.update_layout(hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-            fig_be.update_xaxes(title="Active Investors", tickformat=",", gridcolor="#F1F5F9")
+            fig_be.update_xaxes(title="Active Investors", tickformat=",", gridcolor="#17362D")
             fig_be.update_yaxes(title="PKR (Millions)", gridcolor=GRID_COLOR)
             st.plotly_chart(fig_be, theme=None, width="stretch", config={"displayModeBar": False})
 
