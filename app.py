@@ -89,43 +89,40 @@ st.markdown(
 )
 
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Marcellus&display=swap');
-.stApp {background:radial-gradient(1100px 500px at 85% -5%,#12503C 0,transparent 60%),radial-gradient(800px 400px at 0% 20%,#2E2610 0,transparent 55%),#061410;}
-[data-testid="stHeader"] {background:transparent;}
-.block-container h3,.block-container h4,.brand,.big {font-family:'Marcellus',Georgia,serif !important;}
-.hero {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2rem;padding:2.4rem 2.6rem;margin-bottom:1.4rem;border-radius:26px;border:1px solid #E0B85C;background:repeating-linear-gradient(45deg,transparent 0 26px,rgba(224,184,92,.07) 26px 27px),repeating-linear-gradient(-45deg,transparent 0 26px,rgba(224,184,92,.07) 26px 27px),linear-gradient(120deg,#082219,#0F3B2C);box-shadow:0 0 50px rgba(224,184,92,.18),0 24px 50px rgba(0,0,0,.45);}
-.brand {font-size:1.25rem;color:#E0B85C;}
-.who {color:#C7DAD2;margin-top:.3rem;}
-.big {font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.15;background:linear-gradient(100deg,#C99B3F,#FFF0BE,#C99B3F);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;}
-@keyframes shine {to {background-position:-200% center;}}
-@media (prefers-reduced-motion:reduce) {.big {animation:none;}}
+.block-container {padding-top:4.2rem !important;}
+.block-container h4 {border-left:6px solid #C9952B;padding-left:.7rem;font-weight:800;}
+.hero {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2rem;padding:2.3rem 2.5rem;margin-bottom:1.4rem;border-radius:22px;background:linear-gradient(120deg,#062B20,#0F5C46);border-bottom:8px solid #F0C14B;box-shadow:0 18px 40px rgba(6,43,32,.35);}
+.brand {font-size:1.3rem;font-weight:800;color:#F0C14B !important;}
+.who {color:#FFFFFF !important;font-size:1.05rem;margin-top:.3rem;}
+.big {color:#FFD76A !important;font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;line-height:1.2;}
 .chips,.key {display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;}
-.chips span {padding:.4rem .9rem;border-radius:99px;border:1px solid rgba(224,184,92,.6);background:rgba(224,184,92,.12);color:#F7E6B5;font-size:.82rem;font-weight:600;}
+.chips span {padding:.45rem 1rem;border-radius:99px;background:#FFFFFF;color:#062B20 !important;font-size:.85rem;font-weight:700;}
 .side {display:flex;flex-direction:column;align-items:center;margin:0 auto;}
-.ring {width:190px;height:190px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 40px rgba(47,191,143,.35);}
-.ring div {width:132px;height:132px;border-radius:50%;background:#082219;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#C7DAD2;}
-.ring b {font-size:2rem;color:#F7E6B5;}
-.key {font-size:.8rem;justify-content:center;}
-[data-testid="stMetric"] {background:linear-gradient(160deg,#133A2D,#0A1F18);border:1px solid rgba(224,184,92,.45) !important;border-top:3px solid #E0B85C !important;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.4);}
-[data-testid="stMetricValue"] {color:#F7E6B5;font-size:1.5rem;}
-[role="tablist"] {gap:.5rem;background:#0B201A;padding:.45rem;border-radius:16px;border:1px solid #25503F;}
-[role="tab"] {flex:1;justify-content:center;padding:.6rem 1rem;border-radius:12px;}
-[role="tab"][aria-selected="true"] {background:linear-gradient(120deg,#C99B3F,#F3DB95);}
-[role="tab"][aria-selected="true"] p {color:#0A1F18;font-weight:700;}
+.ring {width:190px;height:190px;border-radius:50%;display:grid;place-items:center;}
+.ring div {width:132px;height:132px;border-radius:50%;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#062B20 !important;}
+.ring b {font-size:2rem;color:#062B20 !important;}
+.key {font-size:.85rem;font-weight:700;justify-content:center;}
+[data-testid="stMetric"] {background:#FFFFFF !important;border:1px solid #D1D5DB !important;border-top:5px solid #0F5C46 !important;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.12);}
+[data-testid="stMetricLabel"],[data-testid="stMetricLabel"] * {color:#374151 !important;font-weight:700;}
+[data-testid="stMetricValue"],[data-testid="stMetricValue"] * {color:#0B3B2E !important;font-weight:800;font-size:1.5rem;}
+[role="tablist"] {gap:.5rem;}
+[role="tab"] {flex:1;justify-content:center;padding:.7rem 1rem;border-radius:12px;border:2px solid #0F5C46;}
+[role="tab"] p {font-weight:800;font-size:1rem;}
+[role="tab"][aria-selected="true"] {background:#0F5C46 !important;}
+[role="tab"][aria-selected="true"] p {color:#FFFFFF !important;}
 [data-baseweb="tab-highlight"],[data-baseweb="tab-border"] {display:none;}
-.bw-caption-card {background:#0E2A21;border-color:#25503F;border-left:5px solid #E0B85C;color:#E9F2EE;}
 </style>""", unsafe_allow_html=True)
 
 # Color Palette
-NAVY = "#F3DFA2"
-NAVY_MID = "#E0B85C"
-TEAL = "#7FE3C4"
+NAVY = "#0B3B2E"
+NAVY_MID = "#0F5C46"
+TEAL = "#10A37F"
 TEAL_LIGHT = "#14B8A6"
-BLUE = "#2FBF8F"
-SLATE = "#6E8A80"
-TEXT_DARK = "#E9F2EE"
-TEXT_MUTED = "#9DB5AC"
-GRID_COLOR = "#1E4036"
+BLUE = "#C9952B"
+SLATE = "#9CA3AF"
+TEXT_DARK = "#111827"
+TEXT_MUTED = "#4B5563"
+GRID_COLOR = "#E5E7EB"
 AMBER = "#D97706"
 CRIMSON = "#DC2626"
 
@@ -603,12 +600,12 @@ def get_synthetic_investor_cohort() -> pd.DataFrame:
 def apply_clean_layout(fig: go.Figure, height: int = 330, title: str = "") -> go.Figure:
     """Apply consistent, crisp typography and whitespace to every Plotly figure."""
     fig.update_layout(
-        title=dict(text=f"<b>{title}</b>", x=0.0, font=dict(size=14.5, color=NAVY)) if title else None,
+        title=dict(text=f"<b>{title}</b>", x=0.02, y=0.97, yanchor="top", font=dict(size=15, color=NAVY)) if title else None,
         height=height,
         font=dict(family="sans-serif", color=TEXT_DARK, size=12),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)", template="plotly_dark",
-        margin=dict(l=16, r=16, t=48 if title else 24, b=24),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF", template="plotly_white",
+        margin=dict(l=16, r=16, t=82 if title else 24, b=24),
     )
     return fig
 
@@ -769,15 +766,15 @@ with tab1:
                     gauge={
                         "axis": {"range": [0, 100], "tickvals": [0, 20, 40, 60, 80, 100], "tickcolor": TEXT_MUTED},
                         "bar": {"color": NAVY_MID, "thickness": 0.28},
-                        "bgcolor": "rgba(0,0,0,0)",
+                        "bgcolor": "#FFFFFF",
                         "borderwidth": 1,
                         "bordercolor": GRID_COLOR,
                         "steps": [
-                            {"range": [0, 20], "color": "#14332A"},
-                            {"range": [20, 40], "color": "#1A4536"},
-                            {"range": [40, 60], "color": "#205743"},
-                            {"range": [60, 80], "color": "#2A7257"},
-                            {"range": [80, 100], "color": "#349070"},
+                            {"range": [0, 20], "color": "#E5E7EB"},
+                            {"range": [20, 40], "color": "#D1D5DB"},
+                            {"range": [40, 60], "color": "#F3E2B3"},
+                            {"range": [60, 80], "color": "#BFE3D3"},
+                            {"range": [80, 100], "color": "#86CDB2"},
                         ],
                         "threshold": {
                             "line": {"color": AMBER, "width": 3},
@@ -864,7 +861,7 @@ with tab1:
                     x=plot_factors["Max"],
                     orientation="h",
                     name="Max Possible",
-                    marker_color="#17362D",
+                    marker_color="#EEF1F0",
                     hoverinfo="skip",
                 )
             )
@@ -897,7 +894,7 @@ with tab1:
                         hole=0.60,
                         marker=dict(
                             colors=[ASSET_ASSUMPTIONS[a]["color"] for a in assets],
-                            line=dict(color="#0A1F18", width=2.5),
+                            line=dict(color="#FFFFFF", width=2.5),
                         ),
                         textinfo="percent",
                         hovertemplate="<b>%{label}</b><br>Target Weight: %{value:.0f}%<extra></extra>",
@@ -1041,7 +1038,7 @@ with tab2:
             hovermode="x unified",
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         )
-        fig_growth.update_xaxes(title="Year", dtick=1, gridcolor="#17362D")
+        fig_growth.update_xaxes(title="Year", dtick=1, gridcolor="#EEF1F0")
         fig_growth.update_yaxes(title="Portfolio Value (PKR)", tickformat=",", gridcolor=GRID_COLOR)
         st.plotly_chart(fig_growth, theme=None, width="stretch", config={"displayModeBar": False})
 
@@ -1372,7 +1369,7 @@ with tab4:
                 )
             apply_clean_layout(fig_be, height=345, title="Operating Leverage & Break-Even Curve")
             fig_be.update_layout(hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-            fig_be.update_xaxes(title="Active Investors", tickformat=",", gridcolor="#17362D")
+            fig_be.update_xaxes(title="Active Investors", tickformat=",", gridcolor="#EEF1F0")
             fig_be.update_yaxes(title="PKR (Millions)", gridcolor=GRID_COLOR)
             st.plotly_chart(fig_be, theme=None, width="stretch", config={"displayModeBar": False})
 
