@@ -1,4 +1,4 @@
-"""Run:  python vip_fix.py your_app.py   ->  creates bachatwise_vip.py"""
+
 import sys
 from pathlib import Path
 
